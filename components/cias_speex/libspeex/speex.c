@@ -49,7 +49,7 @@
 
 
 
-_XIF_ void *speex_encoder_init(const SpeexMode *mode)
+void *speex_encoder_init(const SpeexMode *mode)
 {
    return mode->enc_init(mode);
 }
@@ -59,7 +59,7 @@ _XIF_ void *speex_decoder_init(const SpeexMode *mode)
    return mode->dec_init(mode);
 }
 
-_XIF_ void speex_encoder_destroy(void *state)
+void speex_encoder_destroy(void *state)
 {
    (*((SpeexMode**)state))->enc_destroy(state);
 }
@@ -71,7 +71,8 @@ _XIF_ void speex_decoder_destroy(void *state)
 
 
 
-_XIF_ int speex_encode_native(void *state, spx_word16_t *in, SpeexBits *bits)
+#pragma GCC optimize("O2")   // 编码调度热路径，每帧调用（encoder_ctl被sb_encode多次调用）
+int speex_encode_native(void *state, spx_word16_t *in, SpeexBits *bits)
 {
    return (*((SpeexMode**)state))->enc(state, in, bits);
 }
@@ -86,7 +87,7 @@ _XIF_ int speex_decode_native(void *state, SpeexBits *bits, spx_word16_t *out)
 #ifdef FIXED_POINT
 
 #ifndef DISABLE_FLOAT_API
-_XIF_ int speex_encode(void *state, float *in, SpeexBits *bits)
+int speex_encode(void *state, float *in, SpeexBits *bits)
 {
    int i;
    spx_int32_t N;
@@ -105,7 +106,7 @@ _XIF_ int speex_encode(void *state, float *in, SpeexBits *bits)
 }
 #endif /* #ifndef DISABLE_FLOAT_API */
 
-_XIF_ int speex_encode_int(void *state, spx_int16_t *in, SpeexBits *bits)
+int speex_encode_int(void *state, spx_int16_t *in, SpeexBits *bits)
 {
    SpeexMode *mode;
    mode = *(SpeexMode**)state;
@@ -134,12 +135,12 @@ _XIF_ int speex_decode_int(void *state, SpeexBits *bits, spx_int16_t *out)
 
 #else
 
-_XIF_ int speex_encode(void *state, float *in, SpeexBits *bits)
+int speex_encode(void *state, float *in, SpeexBits *bits)
 {
    return (*((SpeexMode**)state))->enc(state, in, bits);
 }
 
-_XIF_ int speex_encode_int(void *state, spx_int16_t *in, SpeexBits *bits)
+int speex_encode_int(void *state, spx_int16_t *in, SpeexBits *bits)
 {
    int i;
    spx_int32_t N;
@@ -181,7 +182,7 @@ _XIF_ int speex_decode_int(void *state, SpeexBits *bits, spx_int16_t *out)
 
 
 
-_XIF_ int speex_encoder_ctl(void *state, int request, void *ptr)
+int speex_encoder_ctl(void *state, int request, void *ptr)
 {
    return (*((SpeexMode**)state))->enc_ctl(state, request, ptr);
 }
@@ -190,10 +191,11 @@ _XIF_ int speex_decoder_ctl(void *state, int request, void *ptr)
 {
    return (*((SpeexMode**)state))->dec_ctl(state, request, ptr);
 }
+#pragma GCC optimize("O0")   // 恢复默认优化级别，后续为mode_query等非热路径
 
 
 
-_XIF_ int nb_mode_query(const void *mode, int request, void *ptr)
+int nb_mode_query(const void *mode, int request, void *ptr)
 {
    const SpeexNBMode *m = (const SpeexNBMode*)mode;
 
@@ -219,7 +221,7 @@ _XIF_ int nb_mode_query(const void *mode, int request, void *ptr)
 
 
 
-_XIF_ int speex_lib_ctl(int request, void *ptr)
+int speex_lib_ctl(int request, void *ptr)
 {
    switch (request)
    {

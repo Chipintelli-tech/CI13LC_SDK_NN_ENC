@@ -250,21 +250,6 @@ typedef struct romruntime_func_st {
 #define MASK_ROM_LIB_UTIL_FUNC       (((romruntime_func_t* )MASK_ROM_LIB_RUNTIME_ADDR)->utils)
 #define MASK_ROM_LIB_TABLE           (((romruntime_func_t* )MASK_ROM_LIB_RUNTIME_ADDR)->data_table)
 
-
-
-#define MASK_ROM_BOOT_CODE_ADDR      (0x1F000000)    
-#define MASK_ROM_CORE_MAGIC_NUM_ADDR (0x1F000000+0x1C
-#define MASK_ROM_WINDOW_ADDR         (0x1F000000+79*1024)                              // sin窗函数
-#define MASK_ROM_FFT_BIT_ADDR        (0x1F000000+8*1024)                               // 512fft的表1
-#define MASK_ROM_FFT_COEF_R_ADDR     (MASK_ROM_FFT_BIT_ADDR + sizeof(short)*440)       // 512fft的表2
-#define MASK_ROM_FFT_COEF_ADDR       (MASK_ROM_FFT_COEF_R_ADDR + sizeof(float)*512)    // 512fft的表3
-#define MASK_ROM_MEL_SCALE_ADDR      (MASK_ROM_FFT_COEF_ADDR + sizeof(float)*512)      // mel需要的表1
-#define MASK_ROM_MEL_OFFSET_ADDR     (MASK_ROM_MEL_SCALE_ADDR + sizeof(float)*512)     // mel需要的表2
-#define MASK_ROM_ASR_WINDOW_ADDR     (MASK_ROM_MEL_OFFSET_ADDR + sizeof(short)*(60))   // fe 需要的窗函数
-#define MASK_ROM_PCM_TABLE_ADDR      (MASK_ROM_ASR_WINDOW_ADDR + sizeof(short)*(400))  // ADPCM需要用的表
-
-#define RISCVBITREVINDEXTABLE_256_TABLE_LENGTH_TEST (440)
-#define RISCVBITREVINDEXTABLE_512_TABLE_LENGTH_TEST (448)
 #endif
 
 

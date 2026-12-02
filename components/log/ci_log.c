@@ -10,6 +10,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include "ci_log.h"
+#include "ci_log_config.h"
 
 #include "ci_system.h"
 #include "ci_uart.h"

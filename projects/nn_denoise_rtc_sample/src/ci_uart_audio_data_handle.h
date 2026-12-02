@@ -17,6 +17,7 @@ int speex_decode_task(void);
 int speex_encode_task(void);
 int speex_play_task(void);
 bool audio_speex_task_init(void);
+void uart_send_speex_frame(uint8_t *data, uint16_t len);
 
 #define ORIGIN_PCM_FRAME_LEN 512              // 原始音频16K采样，每帧256个点共521字节
 #define RCV_SPEEX_DECODE_LEN 70              // 解码队列长度

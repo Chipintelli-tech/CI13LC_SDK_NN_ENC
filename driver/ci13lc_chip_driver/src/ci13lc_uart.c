@@ -390,7 +390,7 @@ void UartSetCLKBase(UART_TypeDef *UARTx)
  *
  * @param UARTx UART组 : UART0,UART1，UART2
  */
-void UARTPollingConfig(UART_TypeDef *UARTx, UART_BaudRate uartbaudrate)
+_XIF_ void UARTPollingConfig(UART_TypeDef *UARTx, UART_BaudRate uartbaudrate)
 {
     scu_set_device_reset((unsigned int)UARTx);
     scu_set_device_reset_release((unsigned int)UARTx);
@@ -436,6 +436,7 @@ void UARTInterruptConfig(UART_TypeDef *UARTx, UART_BaudRate bd)
     scu_set_device_reset_release((unsigned int)UARTx);
 
     #if UART_BAUDRATE_CALIBRATE
+    scu_set_device_gate((unsigned int)UARTx, ENABLE);
     UartBaudIntMask(UARTx, 0, ENABLE);
     UartBaudSampleRateSet(UARTx, (bd < 460800) ? UART_BAUD_SAMPLERATE_128:UART_BAUD_SAMPLERATE_64);
     // baudrate_calibrate_init(UART_PROTOCOL_NUMBER, UART_PROTOCOL_BAUDRATE);          // 初始化波特率校准
@@ -478,7 +479,7 @@ void UARTInterruptConfig(UART_TypeDef *UARTx, UART_BaudRate bd)
  *
  * @param UARTx UART组 : UART0,UART1，UART2
  */
-void UARTDMAConfig(UART_TypeDef *UARTx, UART_BaudRate uartbaudrate)
+_XIF_ void UARTDMAConfig(UART_TypeDef *UARTx, UART_BaudRate uartbaudrate)
 {
     pad_config_for_uart(UARTx);
 

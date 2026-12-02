@@ -158,7 +158,7 @@ load_addr:
 	.word  LOAD_TYPE
 	.word  START_ADDR
 	.word  vector_base
-    .word (_load_end - _load_start)
 	.ascii TOSTRING(CI_CHIP_TYPE)
     .byte 0x0
+    .align 4
     

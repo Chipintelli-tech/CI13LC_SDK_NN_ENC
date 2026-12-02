@@ -109,7 +109,7 @@ extern const spx_word16_t lpc_window[];
 #ifndef DISABLE_ENCODER
 _XIF_ void *nb_encoder_init(const SpeexMode *m)
 {
-   ci_loginfo(LOG_VOICE_UPLOAD, "nb_encoder_init \r\n");
+   // ci_loginfo(LOG_VOICE_UPLOAD, "nb_encoder_init \r\n");
    EncState *st;
    const SpeexNBMode *mode;
    int i;
@@ -418,7 +418,8 @@ _XIF_ int nb_encoder_ctl(void *state, int request, void *ptr)
 }
 
 
-_XIF_ int nb_encode(void *state, void *vin, SpeexBits *bits)
+#pragma GCC optimize("O2")   // 窄带编码热路径，DSP计算密集，O3加速
+int nb_encode(void *state, void *vin, SpeexBits *bits)
 {
    EncState *st;
    int i, sub, roots;
@@ -1068,6 +1069,7 @@ _XIF_ int nb_encode(void *state, void *vin, SpeexBits *bits)
 
    return 1;
 }
+#pragma GCC optimize("O0")   // 恢复默认优化级别，避免影响后续解码函数
 #endif /* DISABLE_ENCODER */
 
 

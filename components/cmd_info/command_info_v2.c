@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file command_info.c
  * @brief 
  * @version 0.1
@@ -51,12 +51,12 @@ cmd_info_variable_t cmd_info_variable = {0};
 
 static uint32_t cmd_info_change_cur_model_group_inner(uint8_t model_group_id);
 
-uint32_t is_valid_cmd_handle(cmd_handle_t cmd_handle)
+_XIF_ uint32_t is_valid_cmd_handle(cmd_handle_t cmd_handle)
 {
     return ((cmd_handle != INVALID_HANDLE) && ((((command_info_t*)cmd_handle)->flags & 0xC0) == cmd_info_variable.check_number));
 }
 
-uint32_t cmd_info_init(uint32_t cmd_file_addr_in_flash, uint32_t voice_patition_addr, uint8_t model_group_id)
+_XIF_ uint32_t cmd_info_init(uint32_t cmd_file_addr_in_flash, uint32_t voice_patition_addr, uint8_t model_group_id)
 {
     uint32_t ret = cmd_file_reader_init(cmd_file_addr_in_flash);
     if (0 == ret)
@@ -74,7 +74,7 @@ uint32_t cmd_info_init(uint32_t cmd_file_addr_in_flash, uint32_t voice_patition_
     return ret;
 }
 
-static void * realloc_buffer(void **old_buffer, uint32_t *old_size, uint32_t new_size)
+_XIF_ static void * realloc_buffer(void **old_buffer, uint32_t *old_size, uint32_t new_size)
 {
     if (*old_size < new_size)
     {
@@ -163,13 +163,13 @@ _XIF_ uint32_t cmd_info_change_cur_model_group(uint8_t model_group_id)
 }
 
 
-uint32_t cmd_info_get_cur_model_id(uint32_t* p_dnn_id, uint32_t* p_asr_id, uint32_t* p_voice_group_id)
+_XIF_ uint32_t cmd_info_get_cur_model_id(uint32_t* p_dnn_id, uint32_t* p_asr_id, uint32_t* p_voice_group_id)
 {
     return cmd_file_get_cur_model_id(p_dnn_id, p_asr_id);
 }
 
 
-static int cmd_string_find_callback(void* pValue, int index, void* CallbackPara)
+_XIF_ static int cmd_string_find_callback(void* pValue, int index, void* CallbackPara)
 {
     cmd_info_variable_t * p_cmd_info_variable = (cmd_info_variable_t *)CallbackPara;
     char *p_str = p_cmd_info_variable->p_string_table + p_cmd_info_variable->p_cmd_str_index_table[index].command_string_offset;
@@ -183,7 +183,7 @@ static int cmd_string_find_callback(void* pValue, int index, void* CallbackPara)
 }
 
 
-static int cmd_id_find_callback(void* pValue, int index, void* CallbackPara)
+_XIF_ static int cmd_id_find_callback(void* pValue, int index, void* CallbackPara)
 {
     cmd_info_variable_t* p_cmd_info_variable = (cmd_info_variable_t*)CallbackPara;
     uint16_t t_id = p_cmd_info_variable->p_cmd_table[index].command_id;
@@ -197,7 +197,7 @@ static int cmd_id_find_callback(void* pValue, int index, void* CallbackPara)
 }
 
 
-cmd_handle_t cmd_info_find_command_by_id(uint16_t cmd_id)
+_XIF_ cmd_handle_t cmd_info_find_command_by_id(uint16_t cmd_id)
 {
     cmd_handle_t ret = (cmd_handle_t)INVALID_HANDLE;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -213,8 +213,7 @@ cmd_handle_t cmd_info_find_command_by_id(uint16_t cmd_id)
     return ret;
 }
 
-//_XIF_
-cmd_handle_t cmd_info_find_command_by_string(const char* cmd_string)
+_XIF_ cmd_handle_t cmd_info_find_command_by_string(const char* cmd_string)
 {
     cmd_handle_t ret = (cmd_handle_t)INVALID_HANDLE;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -231,7 +230,7 @@ cmd_handle_t cmd_info_find_command_by_string(const char* cmd_string)
     return ret;
 }
 
-cmd_handle_t cmd_info_find_command_by_semantic_id(uint32_t semantic_id)
+_XIF_ cmd_handle_t cmd_info_find_command_by_semantic_id(uint32_t semantic_id)
 {
     cmd_handle_t ret = (cmd_handle_t)INVALID_HANDLE;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -249,7 +248,7 @@ cmd_handle_t cmd_info_find_command_by_semantic_id(uint32_t semantic_id)
     return ret;
 }
 
-uint16_t cmd_info_get_command_id(cmd_handle_t cmd_handle)
+_XIF_ uint16_t cmd_info_get_command_id(cmd_handle_t cmd_handle)
 {
     uint16_t ret = INVALID_SHORT_ID;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -264,13 +263,13 @@ uint16_t cmd_info_get_command_id(cmd_handle_t cmd_handle)
     return ret;
 }
 
-static uint16_t get_command_index(cmd_handle_t cmd_handle)
+_XIF_ static uint16_t get_command_index(cmd_handle_t cmd_handle)
 {
     command_info_t* p = (command_info_t*)cmd_handle;
     return p - cmd_info_variable.p_cmd_table;
 }
 
-char* cmd_info_get_command_string(cmd_handle_t cmd_handle)
+_XIF_ char* cmd_info_get_command_string(cmd_handle_t cmd_handle)
 {
     char *ret = NULL;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -293,7 +292,7 @@ char* cmd_info_get_command_string(cmd_handle_t cmd_handle)
     return ret;
 }
 
-uint8_t cmd_info_get_cmd_score(cmd_handle_t cmd_handle)
+_XIF_ uint8_t cmd_info_get_cmd_score(cmd_handle_t cmd_handle)
 {
     uint8_t ret = 0xFF;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -308,7 +307,7 @@ uint8_t cmd_info_get_cmd_score(cmd_handle_t cmd_handle)
     return ret;
 }
 
-uint32_t cmd_info_get_semantic_id(cmd_handle_t cmd_handle)
+_XIF_ uint32_t cmd_info_get_semantic_id(cmd_handle_t cmd_handle)
 {
     uint32_t ret = INVALID_LONG_ID;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -323,7 +322,7 @@ uint32_t cmd_info_get_semantic_id(cmd_handle_t cmd_handle)
     return ret;
 }
 
-uint8_t cmd_info_get_cmd_flag(cmd_handle_t cmd_handle)
+_XIF_ uint8_t cmd_info_get_cmd_flag(cmd_handle_t cmd_handle)
 {
     uint8_t ret = 0;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -339,7 +338,7 @@ uint8_t cmd_info_get_cmd_flag(cmd_handle_t cmd_handle)
 }
 
 
-uint32_t cmd_info_is_special_word(cmd_handle_t cmd_handle)
+_XIF_ uint32_t cmd_info_is_special_word(cmd_handle_t cmd_handle)
 {
     uint32_t ret = 0;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -357,7 +356,7 @@ uint32_t cmd_info_is_special_word(cmd_handle_t cmd_handle)
     return ret;
 }
 
-uint32_t cmd_info_is_wakeup_word(cmd_handle_t cmd_handle)
+_XIF_ uint32_t cmd_info_is_wakeup_word(cmd_handle_t cmd_handle)
 {
     uint32_t ret = 0;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -375,7 +374,7 @@ uint32_t cmd_info_is_wakeup_word(cmd_handle_t cmd_handle)
     return ret;
 }
 
-uint32_t cmd_info_is_combo_word(cmd_handle_t cmd_handle)
+_XIF_ uint32_t cmd_info_is_combo_word(cmd_handle_t cmd_handle)
 {
     uint32_t ret = 0;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -393,7 +392,7 @@ uint32_t cmd_info_is_combo_word(cmd_handle_t cmd_handle)
     return ret;
 }
 
-uint32_t cmd_info_is_expected_word(cmd_handle_t cmd_handle)
+_XIF_ uint32_t cmd_info_is_expected_word(cmd_handle_t cmd_handle)
 {
     uint32_t ret = 0;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -411,7 +410,7 @@ uint32_t cmd_info_is_expected_word(cmd_handle_t cmd_handle)
     return ret;
 }
 
-uint32_t cmd_info_is_unexpected_word(cmd_handle_t cmd_handle)
+_XIF_ uint32_t cmd_info_is_unexpected_word(cmd_handle_t cmd_handle)
 {
     uint32_t ret = 0;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -430,7 +429,7 @@ uint32_t cmd_info_is_unexpected_word(cmd_handle_t cmd_handle)
 }
 
 
-static int wait_count_find_callback(void* pValue, int index, void* CallbackPara)
+_XIF_ static int wait_count_find_callback(void* pValue, int index, void* CallbackPara)
 {
     cmd_info_variable_t* p_cmd_info_variable = (cmd_info_variable_t*)CallbackPara;
     uint16_t t_id = p_cmd_info_variable->p_special_word_table[index].index_of_cmd_table;
@@ -443,7 +442,7 @@ static int wait_count_find_callback(void* pValue, int index, void* CallbackPara)
         return 0;
 }
 
-int32_t cmd_info_get_special_wait_count(cmd_handle_t cmd_handle)
+_XIF_ int32_t cmd_info_get_special_wait_count(cmd_handle_t cmd_handle)
 {
     int32_t ret = 0;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
@@ -463,7 +462,7 @@ int32_t cmd_info_get_special_wait_count(cmd_handle_t cmd_handle)
     return ret;
 }
 
-static uint8_t get_combination_voice_number(voice_info_t* p_voice_info_table, uint16_t start_index, uint16_t end_index)
+_XIF_ static uint8_t get_combination_voice_number(voice_info_t* p_voice_info_table, uint16_t start_index, uint16_t end_index)
 {
     int number = 1;
     uint16_t group = p_voice_info_table[start_index].voice_group & 0x7FFF;
@@ -482,7 +481,7 @@ static uint8_t get_combination_voice_number(voice_info_t* p_voice_info_table, ui
     return number;
 }
 
-int32_t cmd_info_get_voice_index(uint16_t start_index, uint16_t end_index, uint8_t select_index, uint16_t *id_buffer, int buffer_length)
+_XIF_ int32_t cmd_info_get_voice_index(uint16_t start_index, uint16_t end_index, uint8_t select_index, uint16_t *id_buffer, int buffer_length)
 {
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))
     {
@@ -547,7 +546,7 @@ int32_t cmd_info_get_voice_index(uint16_t start_index, uint16_t end_index, uint8
         }
         else
         {
-            mprintf("too many combination voice\n");
+            ci_logwarn(LOG_CMD_INFO, "too many combine voice files\n");
         }
     }
     cmd_info_free(p_voice_info_table);
@@ -555,7 +554,7 @@ int32_t cmd_info_get_voice_index(uint16_t start_index, uint16_t end_index, uint8
     return 0;
 }
 
-uint32_t cmd_info_get_voice_index_from_handle(cmd_handle_t cmd_handle, uint16_t* start_index, uint16_t* end_index)
+_XIF_ uint32_t cmd_info_get_voice_index_from_handle(cmd_handle_t cmd_handle, uint16_t* start_index, uint16_t* end_index)
 {
     uint32_t ret = 0;
     if (pdTRUE != xSemaphoreTake(cmd_info_variable.semaphore, pdMS_TO_TICKS(100)))

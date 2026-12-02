@@ -29,16 +29,16 @@ OC = objcopy
 SIZE = size
 OBJS := 
 
-C_FLAGS := -DPROJECT_NAME=\"$(PROJECT_NAME)\"
+C_FLAGS += -DPROJECT_NAME=\"$(PROJECT_NAME)\"
 S_FLAGS := -I../src
 LD_FLAGS := 
 
 LTO_OPTION :=
 O_OPTION := -Os
 
-# C_FLAGS += -D_XIF_="__attribute__((section(\".text_in_flash\")))"
-C_FLAGS += -D_XIF_=" "
-#带录音功能时，XIF不起效
+C_FLAGS += -D_XIF_="__attribute__((section(\".text_in_flash\")))"
+# C_FLAGS += -D_XIF_=" "
+
 # C_FLAGS += -D_DIF_="__attribute__((section(\".rodata_in_flash\")))"
 C_FLAGS += -D_DIF_=" "
 C_FLAGS += -D_NOINLINE_="__attribute__((noinline))"

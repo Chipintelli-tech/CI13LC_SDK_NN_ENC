@@ -117,7 +117,7 @@ extern uint32_t prompt_play_by_voice_id(uint16_t voice_id, play_done_callback_t 
  * 
  * @param state ENABLE/DISABLE
  */
-extern void prompt_player_enable(FunctionalState state);
+extern _XIF_ void prompt_player_enable(FunctionalState state);
 
 /**
  * @brief Is playing prompt.

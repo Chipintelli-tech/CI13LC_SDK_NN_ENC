@@ -224,10 +224,10 @@ typedef enum
 
 void UartPollingSenddata(UART_TypeDef* UARTx, char ch);
 char UartPollingReceiveData(UART_TypeDef* UARTx);
-void UARTPollingConfig(UART_TypeDef* UARTx, UART_BaudRate uartbaudrate);
+_XIF_ void UARTPollingConfig(UART_TypeDef* UARTx, UART_BaudRate uartbaudrate);
 void UART_IntMaskConfig(UART_TypeDef* UARTx,UART_IntMask intmask,FunctionalState cmd);
 void UARTInterruptConfig(UART_TypeDef* UARTx,UART_BaudRate bd);
-void UARTDMAConfig(UART_TypeDef* UARTx, UART_BaudRate uartbaudrate);
+_XIF_ void UARTDMAConfig(UART_TypeDef* UARTx, UART_BaudRate uartbaudrate);
 int UART_MaskIntState(UART_TypeDef* UARTx,UART_IntMask intmask);
 void UART_IntClear(UART_TypeDef* UARTx,UART_IntMask intmask);
 unsigned char UART_RXDATA(UART_TypeDef* UARTx);

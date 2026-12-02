@@ -146,7 +146,7 @@ static void iic_start(iic_base_t base)
     iic_register_t* iic_p = (iic_register_t*)base;
     
     #if IIC_DIRVER_DBG
-    ci_loginfo(LOG_IIC_DRIVER,"=== START\n");
+    ci_logdebug(LOG_IIC_DRIVER,"=== START\n");
     #endif
 
     iic_p->INTCLR = (0x1 << 4);
@@ -170,7 +170,7 @@ static void iic_stop(iic_base_t base)
     }
     
     #if IIC_DIRVER_DBG
-    ci_loginfo(LOG_IIC_DRIVER,"=== STOP\n");
+    ci_logdebug(LOG_IIC_DRIVER,"=== STOP\n");
     #endif
 
     iic_s->over = IIC_TRANS_OVER;
@@ -232,7 +232,7 @@ static void iic_transfer_transmit(iic_base_t base, int32_t lastbyte, int32_t rec
             cmd = CR_WRITE | CR_TB;
         }
         #if IIC_DIRVER_DBG
-        ci_loginfo(LOG_IIC_DRIVER,"=== LASTBYTE\n");
+        ci_logdebug(LOG_IIC_DRIVER,"=== LASTBYTE\n");
         #endif
     }
     else if(midbyte)
@@ -248,7 +248,7 @@ static void iic_transfer_transmit(iic_base_t base, int32_t lastbyte, int32_t rec
             cmd = CR_WRITE | CR_NACK | CR_TB;
         }
         #if IIC_DIRVER_DBG
-        ci_loginfo(LOG_IIC_DRIVER,"=== MIDBYTE\n");
+        ci_logdebug(LOG_IIC_DRIVER,"=== MIDBYTE\n");
         #endif
     }
     
@@ -282,7 +282,7 @@ static uint8_t iic_transfer_receive(iic_base_t base, int32_t lastbyte, int32_t r
             cmd = CR_WRITE | CR_TB;
         }
         #if IIC_DIRVER_DBG
-        ci_loginfo(LOG_IIC_DRIVER,"=== LASTBYTE\n");
+        ci_logdebug(LOG_IIC_DRIVER,"=== LASTBYTE\n");
         #endif
     }
     else if(midbyte)
@@ -298,7 +298,7 @@ static uint8_t iic_transfer_receive(iic_base_t base, int32_t lastbyte, int32_t r
             cmd = CR_WRITE | CR_NACK | CR_TB;
         }
         #if IIC_DIRVER_DBG
-        ci_loginfo(LOG_IIC_DRIVER,"=== MIDBYTE\n");
+        ci_logdebug(LOG_IIC_DRIVER,"=== MIDBYTE\n");
         #endif
     }
     
@@ -356,7 +356,7 @@ static int32_t iic_sendbytes(iic_base_t base, const int8_t *buf, int32_t count, 
             if(iic_s->errors & SR_RXACK)
             {   
                 #if IIC_DIRVER_DBG
-                ci_loginfo(LOG_IIC_DRIVER,"=== NOT ACK received after SLA+R\n");
+                ci_logdebug(LOG_IIC_DRIVER,"=== NOT ACK received after SLA+R\n");
                 #endif
                 if(last_ack_flag != NULL)
                 {
@@ -408,7 +408,7 @@ static uint32_t iic_readbytes(iic_base_t base, int8_t *buf, int32_t count, int32
 	            buf[i-1] = iic_transfer_receive( base,0, IIC_RECEIVE, 1);
 	        }
             #if IIC_DIRVER_DBG
-            ci_loginfo(LOG_IIC_DRIVER,"rev---%d\n",buf[i-1]);
+            ci_logdebug(LOG_IIC_DRIVER,"rev---%d\n",buf[i-1]);
             #endif
         
             if(iic_s->errors & (SR_ABITOR_LOST|SR_TRANS_ERR|SR_RXACK))
@@ -933,7 +933,7 @@ int32_t iic_slave_polling_recv(iic_base_t base, char *buf, int32_t count)
             {
                 buf[recv_num] = iic_p->RXDR;
                 #if IIC_DIRVER_DBG
-                ci_loginfo(LOG_IIC_DRIVER,"recv---%d\n",buf[recv_num]);
+                ci_logdebug(LOG_IIC_DRIVER,"recv---%d\n",buf[recv_num]);
                 #endif
                 recv_num++;
             }
@@ -1059,7 +1059,7 @@ void IIC_IRQHandler(iic_base_t base)
     uint32_t intstat = iic_p->INTSTAT;
     uint32_t status = iic_p->STATUS;
     #if IIC_DIRVER_DBG
-    ci_loginfo(LOG_IIC_DRIVER,"intstat 0x%x status 0x%x\n",intstat,status);
+    ci_logdebug(LOG_IIC_DRIVER,"intstat 0x%x status 0x%x\n",intstat,status);
     #endif
 
     /* 处理异常 */

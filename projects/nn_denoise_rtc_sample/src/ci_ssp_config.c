@@ -12,14 +12,14 @@
 
 #include "alg_preprocess.h"
 #include "ci_audio_wrapfft.h"
-// #include "ci_ai_denoise_rtc.h"
 #include "alc_auto_switch.h"
 #include "ci_adapt_aec.h"
-#include "ai_denoise_api_rtc.h"
 #include "ci_drc.h"
 #include "ci_eq.h"
 #include "ci_agc.h"
 #include "sdk_default_config.h"
+#include "nn_denoise_user.h"
+
 //采音板音频输出配置
 const iis_out_audio_config_t iis_out_audio_config =
 {
@@ -77,12 +77,34 @@ const stft_istft_config_t stft_istft_config =
 #endif
 };
 
+#if DENOISE_STRENGTH_ADAPT_ENABLE
+//NN噪声估计模块配置
+noise_est_config_t ai_noise_est_config = 
+{
+	.noise_est_debug = false,             //噪声估计调试打印使能，在降噪算法自适应beta模式下，首先调试打印判断需要开启beta自适应的最小阈值，小于该阈值则使用默认降噪强度
+};
+#endif
 
 //ai_denoise模块配置
-denoise_nn_config_t ai_denoise_config = 
+nn_denoise_param_config_t nn_denoise_config = 
 {
 	.denoise_mode = 0,             //降噪等级可配，0为一级降噪，1为二级降噪，适配denoise_version=1
-	.denoise_version = 2		   //降噪模型版本可配，1为适配[60003]nn_denoise_rtc_va00x.bin降噪模型,适用于远场降噪；2为适配[60003]nn_denoise_rtc_vb00x.bin降噪模型,适用于近场降噪，默认为2
+	.denoise_version = 2,		   //降噪模型版本可配，1为适配[60003]nn_denoise_rtc_va00x.bin降噪模型,适用于远场降噪；2为适配[60003]nn_denoise_rtc_vb00x.bin降噪模型,适用于近场降噪，默认为2
+
+#if DENOISE_STRENGTH_ADAPT_ENABLE
+	.denoise_beta_adaptive_mode =  true,	//beta自适应模式，配合NN噪声估计模块使用
+#else
+	.denoise_beta_adaptive_mode =  false,	//beta自适应模式，配合NN噪声估计模块使用
+#endif
+
+	.denoise_beta = 1.0f,
+	.denoise_ratio_upper_limit 		= 1.0f,		//beta上限值
+	.denoise_ratio_lower_limit 		= 0.87f,	//beta下限值
+
+	//由以下2个阈值均分成4个区，每个分区使用 beta上下限均分的4个beta值
+	//大于denoise_energy_highest_thr或者在4个分区中最大在分区都使用beta上限值，小于denoise_energy_lowest_thr则beta使用1.0
+	.denoise_energy_highest_thr =  90.0f,	//噪声能量对数最高阈值
+	.denoise_energy_lowest_thr  =  75.0f	//噪声能量对数最低阈值
 };
 
 //eq模块配置
@@ -104,7 +126,7 @@ eq_config_t eq_config =
 	.eq_gain_from_uart = false
 };
 #else
-#if EQ_DEMO_CONFIG_INDEX == 1	//宝峰下行对讲机，已送过样
+#if EQ_DEMO_CONFIG_INDEX == 1
 eq_config_t eq_config = 
 {
 	.gain[0] = 3.0f, .bw[0] = 35.0f, .fc[0] = 62.0f, .type[0] = PEAKING,
@@ -232,16 +254,23 @@ const aec_config_t aec_config =
 
 //.module_config域配置为NULL表示关闭此项。
 ci_ssp_config_t ci_ssp = {
-	#if 0//USE_ALC_AUTO_SWITCH_MODULE
+	#if USE_ALC_AUTO_SWITCH_MODULE
 	.alc_auto_switch = 	{.module_config = &alc_auto_switch_config},
 	#else
 	.alc_auto_switch = 	{.module_config = NULL},
 	#endif
+
+	#if USE_DENOISE_NN_RTC && DENOISE_STRENGTH_ADAPT_ENABLE
+	.ai_noise_est = 	{.module_config = &ai_noise_est_config},
+	#else
+	.ai_noise_est = 	{.module_config = NULL},
+	#endif
+
 	.stft = 			{.module_config =  &stft_istft_config},
 	#if USE_DENOISE_NN_RTC
-	.ai_denoise = 		{.module_config = &ai_denoise_config},
+	.nn_denoise = 		{.module_config = &nn_denoise_config},
 	#else
-	.ai_denoise = 		{.module_config = NULL},
+	.nn_denoise = 		{.module_config = NULL},
 	#endif
 	.istft = 			{.module_config =  &stft_istft_config},  
 	#if USE_AGC_MODULE

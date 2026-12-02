@@ -36,12 +36,12 @@ int smp_init(void);
  * @param play_end_callback A pointer to a function that will be called when play to end.
  * @return int 1: successed; not 1: failed.
 t */
-int smp_play(uint32_t data_addr, void* play_end_callback);
+_XIF_ int smp_play(uint32_t data_addr, void* play_end_callback);
 
 // 停止接口
 void smp_stop();
 
-void audio_play_hw_pa_da_ctl(FunctionalState cmd,bool is_control_pa);
+_XIF_ void audio_play_hw_pa_da_ctl(FunctionalState cmd,bool is_control_pa);
 
 void audio_play_set_vol_gain(int32_t gain);
 

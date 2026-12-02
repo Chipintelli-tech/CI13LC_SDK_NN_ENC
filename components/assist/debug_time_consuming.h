@@ -36,7 +36,7 @@ extern "C"
  * @brief 用于调试记录代码运行效率的timer
  * @{
  */
-extern void init_timer0(void);
+extern _XIF_ void init_timer0(void);
 extern void timer0_start_count(void);
 extern void timer0_end_count(uint8_t* flag);
 extern void timer0_end_count_only_print_time_us(void);
@@ -44,7 +44,7 @@ extern void timer0_end_count_only_print_time_us(void);
 void timer0_start_debug_time(bool is);
 uint32_t timer0_end_debug_time(bool is,uint32_t* old_val);
 
-extern void init_timer1(void);
+extern _XIF_ void init_timer1(void);
 extern void timer1_start_count(void);
 extern void timer1_end_count_only_print_time_us(void);
 extern uint32_t timer1_end_count_only_print_time_us_and_return(void);
@@ -56,7 +56,7 @@ extern uint32_t timer1_end_count_only_print_time_us_and_return(void);
  *
  * @return The current value of TIMER0
  */
-int ci_timer_val( void ); // LT add
+_XIF_ int ci_timer_val( void ); // LT add
 
 
 /** @} */

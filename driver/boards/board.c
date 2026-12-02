@@ -8,6 +8,7 @@
  *
  */
 
+#include <string.h>
 #include "ci_core_misc.h"
 #include "codec_manager.h"
 #include "ci_dpmu.h"
@@ -77,14 +78,12 @@ __WEAK void pad_config_for_uart(UART_TypeDef *UARTx)
  */
 __WEAK void pad_config_for_iis(void)
 {
-#if USE_IIS0_OUT_PRE_RSLT_AUDIO
-#if EXT_IIS_PIN_EN
+#if (USE_IIS0_OUT_PRE_RSLT_AUDIO || USE_IIS0_AUDIO_IN_SPEAKER_OUT) && EXT_IIS_PIN_EN
 	dpmu_set_io_reuse(EXT_IIS_SDI_PIN         ,EXT_IIS_SDI_PIN_REUSE   );
     dpmu_set_io_reuse(EXT_IIS_LRCLK_PIN       ,EXT_IIS_LRCLK_PIN_REUSE );
     dpmu_set_io_reuse(EXT_IIS_SDO_PIN         ,EXT_IIS_SDO_PIN_REUSE   );
     dpmu_set_io_reuse(EXT_IIS_SCLK_PIN        ,EXT_IIS_SCLK_PIN_REUSE  );
     dpmu_set_io_reuse(EXT_IIS_MCLK_PIN        ,EXT_IIS_MCLK_PIN_REUSE  );
-#endif
 #endif
 }
 
@@ -111,8 +110,14 @@ __WEAK void power_amplifier_on(void)
 #if AMP_MUTE_PIN_EN
 #if AMP_MUTE_LEVEL_AUTO_DET 
     gpio_set_output_level_single(AMP_MUTE_GPIO_PORT, AMP_MUTE_GPIO_PIN, g_pa_pin_valid_level);
+    #ifdef AMP_MUTE_GPIO_PORT_01S
+    gpio_set_output_level_single(AMP_MUTE_GPIO_PORT_01S, AMP_MUTE_GPIO_PIN_01S, g_pa_pin_valid_level);
+    #endif
 #else
     gpio_set_output_level_single(AMP_MUTE_GPIO_PORT, AMP_MUTE_GPIO_PIN, (1-AMP_MUTE_PIN_MUTE_LEVEL));
+    #ifdef AMP_MUTE_GPIO_PORT_01S
+    gpio_set_output_level_single(AMP_MUTE_GPIO_PORT_01S, AMP_MUTE_GPIO_PIN_01S, (1-AMP_MUTE_PIN_MUTE_LEVEL));
+    #endif
 #endif
 #endif
 }
@@ -126,8 +131,14 @@ __WEAK void power_amplifier_off(void)
 #if AMP_MUTE_PIN_EN
 #if AMP_MUTE_LEVEL_AUTO_DET 
     gpio_set_output_level_single(AMP_MUTE_GPIO_PORT, AMP_MUTE_GPIO_PIN, (1-g_pa_pin_valid_level));
+    #ifdef AMP_MUTE_GPIO_PORT_01S
+    gpio_set_output_level_single(AMP_MUTE_GPIO_PORT_01S, AMP_MUTE_GPIO_PIN_01S, (1-g_pa_pin_valid_level));
+    #endif
 #else
     gpio_set_output_level_single(AMP_MUTE_GPIO_PORT, AMP_MUTE_GPIO_PIN, AMP_MUTE_PIN_MUTE_LEVEL);
+    #ifdef AMP_MUTE_GPIO_PORT_01S
+    gpio_set_output_level_single(AMP_MUTE_GPIO_PORT_01S, AMP_MUTE_GPIO_PIN_01S, AMP_MUTE_PIN_MUTE_LEVEL);
+    #endif  
 #endif
 #endif
 }
@@ -140,7 +151,6 @@ __WEAK void pad_config_for_power_amplifier(void)
 {
 #if AMP_MUTE_PIN_EN
     scu_set_device_gate(AMP_MUTE_GPIO_PORT, ENABLE);
-
     dpmu_set_io_direction(AMP_MUTE_PIN, DPMU_IO_DIRECTION_INPUT);
     dpmu_set_io_pull(AMP_MUTE_PIN, AMP_MUTE_PIN_PULL);
 	dpmu_set_io_reuse(AMP_MUTE_PIN, AMP_MUTE_PIN_REUSE);
@@ -148,6 +158,15 @@ __WEAK void pad_config_for_power_amplifier(void)
     uint8_t pa_default_level = gpio_get_input_level(AMP_MUTE_GPIO_PORT, AMP_MUTE_GPIO_PIN);
     dpmu_set_io_direction(AMP_MUTE_PIN, DPMU_IO_DIRECTION_OUTPUT);
     gpio_set_output_mode(AMP_MUTE_GPIO_PORT, AMP_MUTE_GPIO_PIN);
+
+    #ifdef AMP_MUTE_GPIO_PORT_01S
+    scu_set_device_gate(AMP_MUTE_GPIO_PORT_01S, ENABLE);
+    dpmu_set_io_direction(AMP_MUTE_PIN_01S, DPMU_IO_DIRECTION_OUTPUT);
+    dpmu_set_io_pull(AMP_MUTE_PIN_01S, AMP_MUTE_PIN_PULL);
+	dpmu_set_io_reuse(AMP_MUTE_PIN_01S, AMP_MUTE_PIN_REUSE);
+    gpio_set_output_mode(AMP_MUTE_GPIO_PORT_01S, AMP_MUTE_GPIO_PIN_01S);
+    #endif
+    
 
 #if AMP_MUTE_LEVEL_AUTO_DET 
     if(pa_default_level == 0)
@@ -161,6 +180,9 @@ __WEAK void pad_config_for_power_amplifier(void)
     }
 #else
     gpio_set_output_level_single(AMP_MUTE_GPIO_PORT, AMP_MUTE_GPIO_PIN, AMP_MUTE_PIN_MUTE_LEVEL);
+    #ifdef AMP_MUTE_GPIO_PORT_01S
+    gpio_set_output_level_single(AMP_MUTE_GPIO_PORT_01S, AMP_MUTE_GPIO_PIN_01S, AMP_MUTE_PIN_MUTE_LEVEL);
+     #endif
 #endif
 
 #if (PLAYER_CONTROL_PA) 
@@ -235,11 +257,11 @@ static const cm_codec_hw_info_t host_mic_hw_info =
     #else
     .codec_gain.codec_adc_input_mode_r = INNER_CODEC_INPUT_MODE_DIFF,
     #endif
-    .codec_gain.codec_adc_mic_amp_l = INNER_CODEC_MIC_AMP_6dB,
-    .codec_gain.codec_adc_mic_amp_r = INNER_CODEC_MIC_AMP_6dB,
+    .codec_gain.codec_adc_mic_amp_l = INNER_CODEC_MIC_AMP_12dB,
+    .codec_gain.codec_adc_mic_amp_r = INNER_CODEC_MIC_AMP_12dB,
     // .codec_gain.pga_gain_l = -16.0f,//pag 最大声音不截幅的值
-    .codec_gain.pga_gain_l = 10.0f,//pag 最小声音可到-3DB
-    .codec_gain.pga_gain_r =  16.0f,
+    .codec_gain.pga_gain_l = 28.5f,//pag 最小声音可到-3DB
+    .codec_gain.pga_gain_r =  28.5f,
 #if (MIC_DIFF_SINGLE == 0)
     .codec_gain.dig_gain_l = 1.0f,
 #else
@@ -329,16 +351,27 @@ __WEAK void audio_in_codec_registe()
     scu_iis_pad_data_config(PAD_IIS_DATA_FROM_CODEC_ADC);
     #endif
 
-    #if ((CI_CHIP_TYPE == 13160) || (CI_CHIP_TYPE == 13161) || (CI_CHIP_TYPE == 13162))
-    //ssop16的vcm使用外部的，pc4需关闭上下拉，codec配置vcm电压
-    dpmu_set_io_pull(29,DPMU_IO_PULL_DISABLE);
-    inner_codec_vcm_avdd(INNER_CODEC_VCM_VOL_0_533);
-    #endif
+    // #if ((CI_CHIP_TYPE == 13160) || (CI_CHIP_TYPE == 13161) || (CI_CHIP_TYPE == 13162))
+    if (strncmp(TOSTRING(CI_CHIP_TYPE), "1316",4) == 0)
+    {
+        #if INNER_AUDIO_PA
+        //内置功放的芯片
+        dpmu_set_io_pull(20,DPMU_IO_PULL_DISABLE);
+        #else
+        //ssop16的vcm使用外部的，pc4需关闭上下拉，codec配置vcm电压
+        dpmu_set_io_pull(29,DPMU_IO_PULL_DISABLE);
+        inner_codec_vcm_avdd(INNER_CODEC_VCM_VOL_0_533);
+        #endif
+    }
 
-    #if ((CI_CHIP_TYPE == 13080) || (CI_CHIP_TYPE == 13081) || (CI_CHIP_TYPE == 13082))
-    //ssop8的vcm使用内部的，pc0需关闭上下拉
-    dpmu_set_io_pull(20,DPMU_IO_PULL_DISABLE);
-    #endif
+    // #if ((CI_CHIP_TYPE == 13080) || (CI_CHIP_TYPE == 13081) || (CI_CHIP_TYPE == 13082))
+    if (strncmp(TOSTRING(CI_CHIP_TYPE), "1308",4) == 0)
+    {
+        //ssop8的vcm使用内部的，pc0需关闭上下拉
+        dpmu_set_io_pull(20,DPMU_IO_PULL_DISABLE);
+        //ssop8的新封装，mic和pc1接一起需关闭上下拉
+        dpmu_set_io_pull(26,DPMU_IO_PULL_DISABLE);
+    }
     
     pad_config_for_power_amplifier();
 }   

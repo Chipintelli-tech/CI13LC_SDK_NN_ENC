@@ -1,4 +1,4 @@
-/**
+﻿/**
   ******************************************************************************
   * @file    ci110x_speex.c
   * @version V1.0.0
@@ -41,16 +41,15 @@ unsigned char *g_speex_out_p = NULL;
 SpeexMode cias_speex_wb_mode;
 //unsigned char g_speex_result[100*1024];
 
-_XIF_ void *ci_speex_encode_create(void)
+void *ci_speex_encode_create(void)
 {
 
     ci_speex_t *speex = NULL;
     int32_t quality = 5;
-    // int32_t complexity = 4;
+    int32_t complexity = 0;
     int32_t tmp = 0;
-    mprintf("sizeof(ci_speex_t) = %d\r\n", sizeof(ci_speex_t));
+    // mprintf("sizeof(ci_speex_t) = %d\r\n", sizeof(ci_speex_t));
 
-    ci_loginfo(LOG_VOICE_UPLOAD, "0-Heap left: %dKB\n", get_heap_bytes_remaining_size() / 1024);
     speex = (ci_speex_t *)pvPortMalloc(sizeof(ci_speex_t));
     if (speex == NULL)
     {
@@ -74,6 +73,7 @@ _XIF_ void *ci_speex_encode_create(void)
     
     //ci_loginfo(LOG_VOICE_UPLOAD, "4-Heap left: %dKB\n", get_heap_bytes_remaining_size() / 1024);
     speex_encoder_ctl(speex->_encoder, SPEEX_SET_QUALITY, &quality);
+    speex_encoder_ctl(speex->_encoder, SPEEX_SET_COMPLEXITY, &complexity);
     //ci_loginfo(LOG_VOICE_UPLOAD, "5-Heap left: %dKB\n", get_heap_bytes_remaining_size() / 1024);
     speex_encoder_ctl(speex->_encoder, SPEEX_GET_FRAME_SIZE, &speex->_frame_size);
     //ci_loginfo(LOG_VOICE_UPLOAD, "6-Heap left: %dKB\n", get_heap_bytes_remaining_size() / 1024);
@@ -99,7 +99,7 @@ _XIF_ void *ci_speex_encode_create(void)
     }
     // ci_loginfo(LOG_VOICE_UPLOAD, "9-Heap left: %dKB\n", get_heap_bytes_remaining_size() / 1024);
 
-    mprintf("ci_speex_encode_create,Speex frame size: %d\r\n", speex->_frame_size);
+    // mprintf("ci_speex_encode_create,Speex frame size: %d\r\n", speex->_frame_size);
 
 
     // ci_speex_destroy(speex);
@@ -119,7 +119,6 @@ _XIF_ void *ci_speex_decode_create(void)
 
     ci_speex_t *speex = NULL;
     int32_t quality = 5;
-    int32_t complexity = 4;
     int32_t tmp = 0;
     speex = (ci_speex_t *)pvPortMalloc(sizeof(ci_speex_t));
     if (speex == NULL)
@@ -138,7 +137,6 @@ _XIF_ void *ci_speex_decode_create(void)
     speex_bits_init(&speex->_bits);
 
     speex_decoder_ctl(speex->_decoder, SPEEX_SET_QUALITY, &quality);
-    // speex_encoder_ctl(speex->_encoder, SPEEX_SET_COMPLEXITY, &complexity);
     speex_decoder_ctl(speex->_decoder, SPEEX_GET_FRAME_SIZE, &speex->_frame_size);
 
     speex->_buffer_out = (char *)pvPortMalloc(speex->_frame_size);
@@ -201,7 +199,8 @@ _XIF_ void ci_speex_destroy(void *handler)
     mprintf("ci_speex_destroy end\r\n");
 }
 
-_XIF_ int32_t cias_speex_compressed_data(ci_speex_t *_speex, int8_t *data, char *raw_addr)
+#pragma GCC optimize("O2")   // 编码热路径，每帧调用，O2加速
+int32_t cias_speex_compressed_data(ci_speex_t *_speex, int8_t *data, char *raw_addr)
 {
     int32_t written = 0;
     int32_t ret = 0;
@@ -355,9 +354,10 @@ _XIF_ int32_t cias_speex_compressed_data(ci_speex_t *_speex, int8_t *data, char 
 
     return ret;
 }
+#pragma GCC optimize("O0")   // 恢复默认优化级别，后续函数为非热路径
 
 #if USE_UART_SEND_SPEEX_ENABLE || USE_UART_RCV_PLAY_SPEEX_ENABLE
-_XIF_ void speex_test(unsigned int pcm_addr, unsigned int raw_addr, unsigned int pcm_size)
+void speex_test(unsigned int pcm_addr, unsigned int raw_addr, unsigned int pcm_size)
 {
     ci_speex_t *ci_speex_hander;
     ci_speex_hander = ci_speex_encode_create();

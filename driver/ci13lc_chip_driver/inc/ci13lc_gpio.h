@@ -81,22 +81,22 @@ typedef struct gpio_irq_callback_list_s
 }gpio_irq_callback_list_t;
 
 /*-------------------以下API可同时操作一个或多个pin脚-------------------------*/
-void gpio_set_output_mode(gpio_base_t gpio,gpio_pin_t pins);
-void gpio_set_input_mode(gpio_base_t gpio,gpio_pin_t pins);
+_XIF_ void gpio_set_output_mode(gpio_base_t gpio,gpio_pin_t pins);
+_XIF_ void gpio_set_input_mode(gpio_base_t gpio,gpio_pin_t pins);
 uint8_t gpio_get_direction_status(gpio_base_t gpio,gpio_pin_t pins);
 void gpio_irq_mask(gpio_base_t gpio,gpio_pin_t pins);
 void gpio_irq_unmask(gpio_base_t gpio,gpio_pin_t pins);
 void gpio_irq_trigger_config(gpio_base_t gpio,gpio_pin_t pins,gpio_trigger_t trigger);
 void gpio_set_output_high_level(gpio_base_t gpio,gpio_pin_t pins);
 void gpio_set_output_low_level(gpio_base_t gpio,gpio_pin_t pins);
-uint8_t gpio_get_input_level(gpio_base_t gpio,gpio_pin_t pins);
+_XIF_ uint8_t gpio_get_input_level(gpio_base_t gpio,gpio_pin_t pins);
 
 /*----------------------以下API一次只操作一个pin脚----------------------------*/
 uint8_t gpio_get_direction_status_single(gpio_base_t gpio,gpio_pin_t pins);
 uint8_t gpio_get_irq_raw_status_single(gpio_base_t gpio,gpio_pin_t pins);
 uint8_t gpio_get_irq_mask_status_single(gpio_base_t gpio,gpio_pin_t pins);
 void gpio_clear_irq_single(gpio_base_t gpio,gpio_pin_t pins);
-void gpio_set_output_level_single(gpio_base_t gpio,gpio_pin_t pins,uint8_t level);
+_XIF_ void gpio_set_output_level_single(gpio_base_t gpio,gpio_pin_t pins,uint8_t level);
 uint8_t gpio_get_input_level_single(gpio_base_t gpio,gpio_pin_t pins);
 
 /*------------------------以下API为中断处理函数-------------------------------*/

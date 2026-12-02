@@ -27,7 +27,7 @@ extern "C"
 #define VMUP_PROTOCOL_REVISION               0
 
 
-#define VMUP_MSG_DATA_MAX_SIZE (20)
+#define VMUP_MSG_DATA_MAX_SIZE (46)              // 扩展为46字节，容纳Speex编码帧(43字节+CRC16+帧头标识)
 
 #pragma pack(1)
 typedef struct
@@ -60,6 +60,8 @@ typedef struct
 #define VMUP_MSG_TYPE_CMD_DOWN (0xA1)
 #define VMUP_MSG_TYPE_ACK      (0xA2)
 #define VMUP_MSG_TYPE_NOTIFY   (0xA3)
+#define VMUP_MSG_TYPE_SPEEX    (0xA4)               // Speex音频数据帧
+#define VMUP_MSG_TYPE_ERR      (0x5A)               // 消息错误:校验失败包入队标记,由任务补回ACK(4)
 
 
 /*msg_cmd*/
@@ -74,6 +76,10 @@ typedef struct
 #define VMUP_MSG_CMD_ACK_COMMON    (0xAA)
 /* !!! if user want add please add form VMUP_MSG_CMD_USER_START*/
 #define VMUP_MSG_CMD_USER_START    (0xB0)
+
+/*msg_cmd for VMUP_MSG_TYPE_SPEEX*/
+#define VMUP_MSG_CMD_SPEEX_UP     (0x01)          // 上行Speex编码音频数据
+#define VMUP_MSG_CMD_SPEEX_DOWN   (0x02)          // 下行Speex编码音频数据
 
 
 /*msg_data  msg_cmd:VMUP_MSG_CMD_PLAY_VOICE*/
@@ -126,6 +132,7 @@ void userapp_deal_cmd(com_msg_data_t *msg);
 void userapp_deal_com_msg(sys_msg_t *sys_msg);
 void userapp_send_com_test(void);
 void vmup_send_asr_result_cmd(cmd_handle_t cmd_handle, uint8_t asr_score);
+int vmup_send_packet(com_msg_data_t * msg);
 
 void send_baudrate_sync_req(void);
 void vmup_send_mcu_ack(uint8_t type);

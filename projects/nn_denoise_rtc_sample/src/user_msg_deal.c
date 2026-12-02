@@ -2,9 +2,7 @@
 #include "task.h"
 #include "timers.h"
 #include "system_msg_deal.h"
-#include "prompt_player.h"
 #include "voice_module_uart_protocol.h"
-#include "voice_module_uart_protocol_g1.h"
 #include "i2c_protocol_module.h"
 #include "ci_nvdata_manage.h"
 #include "ci_log.h"
@@ -38,9 +36,10 @@ _XIF_ void userapp_initial(void)
     i2c_communicate_init();
     #endif
      //按键初始化
+    #if CTL_USE_KEY_EN
     ci_key_init();
+    #endif
     // system_start_time_test();
-    mprintf("HEMY-%s %d\n",__FUNCTION__,__LINE__);
     ///tag-gpio-init
 }
 
@@ -53,118 +52,6 @@ _XIF_ void userapp_deal_key_msg(sys_msg_t *msg)
 {
     sys_msg_key_data_t *key_msg = (sys_msg_key_data_t*)msg->msg_data;
     (void)(key_msg);
-}
-
-
-
-/**
- * @brief 按语义ID响应asr消息处理
- *
- * @param asr_msg
- * @param cmd_handle
- * @param semantic_id
- * @return uint32_t
- */
-_XIF_ uint32_t deal_asr_msg_by_semantic_id(sys_msg_asr_data_t *asr_msg, cmd_handle_t cmd_handle, uint32_t semantic_id)
-{
-    uint32_t ret = 1;
-    if (PRODUCT_GENERAL == get_product_id_from_semantic_id(semantic_id))
-    {
-        uint8_t vol;
-        int select_index = -1;
-        switch(get_function_id_from_semantic_id(semantic_id))
-        {
-        case VOLUME_UP:        //增大音量
-            vol = vol_set(vol_get() + 1);
-            select_index = (vol == VOLUME_MAX) ? 1:0;
-            break;
-        case VOLUME_DOWN:      //减小音量
-            vol = vol_set(vol_get() - 1);
-            select_index = (vol == VOLUME_MIN) ? 1:0;
-            break;
-        case MAXIMUM_VOLUME:   //最大音量
-            vol_set(VOLUME_MAX);
-            break;
-        case MEDIUM_VOLUME:  //中等音量
-            vol_set(VOLUME_MID);
-            break;
-        case MINIMUM_VOLUME:   //最小音量
-            vol_set(VOLUME_MIN);
-            break;
-        case TURN_ON_VOICE_BROADCAST:    //开启语音播报
-            prompt_player_enable(ENABLE);
-            break;
-        case TURN_OFF_VOICE_BROADCAST:    //关闭语音播报
-            prompt_player_enable(DISABLE);
-            break;
-        default:
-            ret = 0;
-            break;
-        }
-        if (ret)
-        {
-            #if PLAY_OTHER_CMD_EN
-            prompt_play_by_cmd_handle(cmd_handle, select_index, default_play_done_callback,true);
-            #endif
-        }
-    }
-    else
-    {
-        ret = 0;
-    }
-    return ret;
-}
-
-
-/**
- * @brief 按命令词id响应asr消息处理
- *
- * @param asr_msg
- * @param cmd_handle
- * @param cmd_id
- * @return uint32_t
- */
-_XIF_ uint32_t deal_asr_msg_by_cmd_id(sys_msg_asr_data_t *asr_msg, cmd_handle_t cmd_handle, uint16_t cmd_id)
-{
-    uint32_t ret = 1;
-    int select_index = -1;
-    switch(cmd_id)
-    {
-        ///tag-asr-msg-deal-by-cmd-id-start
-        case 2://“打开空调”
-        {
-            break;
-        }
-        case 3://“关闭空调”
-        {
-            break;
-        }
-        case 14://“除湿模式”
-        {
-            break;
-        }
-        case 15://"关闭除湿"
-        {
-            break;
-        }
-        case 22://"关闭睡眠模式"
-        {
-            break;
-        }
-        ///tag-asr-msg-deal-by-cmd-id-end
-        default:
-            ret = 0;
-            break;
-    }
-
-    if (ret && select_index >= -1)
-    {
-        #if PLAY_OTHER_CMD_EN
-        prompt_play_by_cmd_handle(cmd_handle, select_index, default_play_done_callback,true);
-        #endif
-    }
-
-    return ret;
 }
 
 /**

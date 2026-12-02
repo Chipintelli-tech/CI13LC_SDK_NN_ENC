@@ -147,7 +147,7 @@ extern const spx_word16_t lpc_window[];
 #ifndef DISABLE_ENCODER
 _XIF_ void *sb_encoder_init(const SpeexMode *m)
 {
-   ci_loginfo(LOG_VOICE_UPLOAD, "sb_encoder_init \r\n");
+   // ci_loginfo(LOG_VOICE_UPLOAD, "sb_encoder_init \r\n");
    int i;
    spx_int32_t tmp;
    SBEncState *st;
@@ -520,7 +520,8 @@ int sb_encoder_ctl(void *state, int request, void *ptr)
 }
 
 
-_XIF_ int sb_encode(void *state, void *vin, SpeexBits *bits)
+#pragma GCC optimize("O2")
+int sb_encode(void *state, void *vin, SpeexBits *bits)
 {
    SBEncState *st;
    int i, roots, sub;
@@ -963,6 +964,7 @@ _XIF_ int sb_encode(void *state, void *vin, SpeexBits *bits)
 
    return 1;
 }
+#pragma GCC optimize("O0")
 
 #endif /* DISABLE_ENCODER */
 

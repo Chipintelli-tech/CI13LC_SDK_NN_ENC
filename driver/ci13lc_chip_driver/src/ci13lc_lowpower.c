@@ -13,6 +13,7 @@
 #include "ci_lowpower.h"
 #include "ci_scu.h"
 #include "ci_log.h"
+#include "ci_log_config.h"
 #include "ci_assert.h"
 #include <stdbool.h>
 #include "FreeRTOS.h"

@@ -31,7 +31,7 @@
  * @brief 初始化调试timer
  *
  */
-void init_timer0(void)
+_XIF_ void init_timer0(void)
 {
     scu_set_device_gate(HAL_TIMER0_BASE,ENABLE);
     timer_init_t init;
@@ -122,7 +122,7 @@ uint32_t timer0_end_debug_time(bool is,uint32_t* old_val)
     return timer0_cnt;
 }
 
-void init_timer1(void)
+_XIF_ void init_timer1(void)
 {
     scu_set_device_gate(HAL_TIMER1_BASE,ENABLE);
     timer_init_t init;

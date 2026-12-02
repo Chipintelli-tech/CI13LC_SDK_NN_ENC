@@ -28,11 +28,11 @@
 #include "semphr.h"
 #include "simple_mp3_player.h"
 #include "board.h"
+#include "ci_flash_record_play_handle.h"
 
 #if (UART_PROTOCOL_VER == 2)
 
-#define TIMEOUT_ONE_PACKET_INTERVAL (80)/*ms, in this code, it should be bigger than portTICK_PERIOD_MS */
-#define MAX_DATA_RECEIVE_PER_PACKET (80)/*???*/
+#define TIMEOUT_ONE_PACKET_INTERVAL (500)/*ms, in this code, it should be bigger than portTICK_PERIOD_MS */
 
 
 #define VMUP_PACKET_MIN_SIZE (8)
@@ -123,7 +123,7 @@ _XIF_ int vmup_port_send_packet_rev_msg(com_msg_data_t *msg)
 
 
 TickType_t last_time;
-_XIF_ static bool vmup_port_timeout_one_packet(void)
+static bool vmup_port_timeout_one_packet(void)
 {
     TickType_t now_time;
     TickType_t timeout;
@@ -145,7 +145,7 @@ _XIF_ static bool vmup_port_timeout_one_packet(void)
 }
 
 
-_XIF_ static uint16_t vmup_port_checksum(uint16_t init_val, uint8_t * data, uint16_t length)
+static uint16_t vmup_port_checksum(uint16_t init_val, uint8_t * data, uint16_t length)
 {
     uint32_t i;
     uint16_t chk_sum = init_val;
@@ -158,13 +158,13 @@ _XIF_ static uint16_t vmup_port_checksum(uint16_t init_val, uint8_t * data, uint
 }
 
 
-_XIF_ static int vmup_port_send_char(uint8_t ch)
+static int vmup_port_send_char(uint8_t ch)
 {
     UartPollingSenddata((UART_TypeDef *)UART_PROTOCOL_NUMBER, ch);
     return RETURN_OK;
 }
 
-_XIF_ static void vump_uart_irq_handler(void)
+static void vump_uart_irq_handler(void)
 {
     /*发送数据*/
     if (((UART_TypeDef*)UART_PROTOCOL_NUMBER)->UARTMIS & (1UL << UART_TXInt))
@@ -225,7 +225,7 @@ static uint16_t data_rev_count = 0;
 extern QueueHandle_t rtc_protocol_msg_recv_queue;
 #endif
 
-_XIF_ void vmup_receive_packet(uint8_t receive_char)
+void vmup_receive_packet(uint8_t receive_char)
 {
 
     if(true == vmup_port_timeout_one_packet())
@@ -273,7 +273,7 @@ _XIF_ void vmup_receive_packet(uint8_t receive_char)
             length0 = receive_char;
             length1 <<= 8;
             length1 += length0;
-            if(length1 <= (VMUP_MSG_DATA_MAX_SIZE-10))
+            if(length1 <= VMUP_MSG_DATA_MAX_SIZE)
             {
                 recever_packet.data_length = length1;
                 rev_state = REV_STATE_TYPE;
@@ -326,7 +326,6 @@ _XIF_ void vmup_receive_packet(uint8_t receive_char)
             /*recever_packet->chksum = chk_sum1; just used as judgement*/
             packet_chk_sum = vmup_port_checksum(0, (uint8_t*)&recever_packet.header, 7);
             packet_chk_sum = vmup_port_checksum(packet_chk_sum, recever_packet.msg_data, recever_packet.data_length);  
-            mprintf("chk_sum1=%x  packet_chk_sum=%x\r\n",chk_sum1, packet_chk_sum);  
             rev_state = REV_STATE_TAIL;        
             if(chk_sum1 == packet_chk_sum)
             {
@@ -336,33 +335,48 @@ _XIF_ void vmup_receive_packet(uint8_t receive_char)
             {
                 rev_state = REV_STATE_HEAD0;
                 #if MSG_COM_USE_UART_EN
-                vmup_send_mcu_ack(4);
+                /* 错误包,由rtc_msg_task补回ACK(4),ISR不直发串口 */
+                static com_msg_data_t err_msg; 
+                BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+                err_msg.msg_type = VMUP_MSG_TYPE_ERR;
+                xQueueSendFromISR(rtc_protocol_msg_recv_queue, &err_msg, &xHigherPriorityTaskWoken);
+                portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
                 #endif
-            } 
+            }
             break;
         }
         case REV_STATE_TAIL:
+        {
+            data_rev_count = 0;
+            rev_state = REV_STATE_HEAD0;
             if(receive_char == VMUP_MSG_TAIL)/*receive ok*/
             {
                 /*recever_packet->tail = receive_char; just used as judgement*/
                 // vmup_port_send_packet_rev_msg(&recever_packet);      //公版用户协议处理
-                
                 #if MSG_COM_USE_UART_EN
-                vmup_send_mcu_ack(3);
-                if (xQueueSend(rtc_protocol_msg_recv_queue, &recever_packet, 0) == pdFALSE)
-                    mprintf("----rtc_protocol_msg_recv_queue send err------\n");
-                return;
+                BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+                extern rtc_play_status_t rtc_play_status;
+                if(recever_packet.msg_type == VMUP_MSG_TYPE_SPEEX && rtc_play_status == PLAY_START)
+                {
+                    // 串口模式：Speex音频帧送入解码队列
+                    extern QueueHandle_t gSpeexdecodeDataQueue;
+                    if(gSpeexdecodeDataQueue)
+                    {
+                        xQueueSendFromISR(gSpeexdecodeDataQueue, recever_packet.msg_data, &xHigherPriorityTaskWoken);
+                    }
+                }
+                else
+                {
+                    xQueueSendFromISR(rtc_protocol_msg_recv_queue, &recever_packet, &xHigherPriorityTaskWoken);
+                }
+                portYIELD_FROM_ISR(xHigherPriorityTaskWoken);
                 #endif
-            }
-            else
-            {
-                data_rev_count = 0;
             }
             #if UART_BAUDRATE_CALIBRATE
             baudrate_calibrate((UART_TypeDef *)UART_PROTOCOL_NUMBER);
             #endif
-            rev_state = REV_STATE_HEAD0;
             break;
+        }
         default:
             rev_state = REV_STATE_HEAD0;
             break;
@@ -374,7 +388,7 @@ _XIF_ void vmup_receive_packet(uint8_t receive_char)
 /********************************************************************
                      send function
 ********************************************************************/
-_XIF_ static int vmup_send_packet(com_msg_data_t * msg)
+_XIF_ int vmup_send_packet(com_msg_data_t * msg)
 {
     uint16_t chk_sum;
     uint8_t *buf = (uint8_t*)msg;
@@ -386,19 +400,37 @@ _XIF_ static int vmup_send_packet(com_msg_data_t * msg)
     }        
 
     vmup_port_mutex_take();
-        
+
     /*check sum*/
-    chk_sum = vmup_port_checksum(0, (uint8_t*)&msg->msg_type, 3);
-    chk_sum = vmup_port_checksum(chk_sum, msg->msg_data, msg->data_length);
-    
-    /*header and data*/    
-    for(i = 0;i < msg->data_length + 7; i++)
+    if (msg->msg_type == VMUP_MSG_TYPE_SPEEX)
     {
-        vmup_port_send_char( buf[i] );
+        // data_length大端表示（协议要求高字节在前），用于校验和
+        uint16_t len = (msg->data_length >> 8) & 0xFF;
+        len += msg->data_length & 0xFF;
+        chk_sum = vmup_port_checksum(0, (uint8_t *)&msg->header, 7);
+        chk_sum = vmup_port_checksum(chk_sum, msg->msg_data, len);
+        for(i = 0; i < len + 7; i++)
+        {
+            vmup_port_send_char(buf[i]);
+        }
+        vmup_port_send_char( (chk_sum>>8)&0xff );
+        vmup_port_send_char( chk_sum&0xff );
+
+    }
+    else
+    {
+        chk_sum = vmup_port_checksum(0, (uint8_t *)&msg->msg_type, 3);
+        chk_sum = vmup_port_checksum(chk_sum, msg->msg_data, msg->data_length);
+        /*header and data*/    
+        for(i = 0;i < msg->data_length + 7; i++)
+        {
+            vmup_port_send_char( buf[i] );
+        }
+        vmup_port_send_char( chk_sum&0xff );
+        vmup_port_send_char( (chk_sum>>8)&0xff );
     }
 
-    vmup_port_send_char( chk_sum&0xff );
-    vmup_port_send_char( (chk_sum>>8)&0xff );
+
 
     /*tail*/
     vmup_port_send_char( VMUP_MSG_TAIL );
@@ -893,7 +925,7 @@ _XIF_ void userapp_send_com_test(void)
 _XIF_ void vmup_send_mcu_ack(uint8_t type)
 {
     vmup_port_mutex_take();
-    
+
     vmup_port_send_char(0xA5);
     vmup_port_send_char(0xFC);
     vmup_port_send_char(0x00);

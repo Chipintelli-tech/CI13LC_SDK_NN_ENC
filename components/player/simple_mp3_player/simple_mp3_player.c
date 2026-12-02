@@ -77,14 +77,14 @@ smp_info_t smp_info = {
 
 
 static void task_simple_mp3_player(void *pvParameters);
-static void smp_send_msg(smp_msg_t * msg, BaseType_t *xHigherPriorityTaskWoken);
+_XIF_ static void smp_send_msg(smp_msg_t * msg, BaseType_t *xHigherPriorityTaskWoken);
 
 /**
  * @brief Initialize the simple mp3 player module.
  * 
  * @return int 1: successed; not 1: failed.
  */
-int smp_init(void)
+_XIF_ int smp_init(void)
 {
     return (int)xTaskCreate(task_simple_mp3_player, "simple-mp3-player", 360, 0, 4, NULL);
 }
@@ -96,7 +96,7 @@ int smp_init(void)
  * @param play_end_callback A pointer to a function that will be called when play to end.
  * @return int 1: successed; not 1: failed.
 t */
-int smp_play(uint32_t data_addr, void* play_end_callback)
+_XIF_ int smp_play(uint32_t data_addr, void* play_end_callback)
 {
     smp_msg_t msg;
     msg.msg_id = SMP_MSG_START_PLAY;
@@ -106,7 +106,7 @@ int smp_play(uint32_t data_addr, void* play_end_callback)
 }
 
 // 停止接口
-void smp_stop()
+_XIF_ void smp_stop()
 {
     smp_msg_t msg;
     msg.msg_id = SMP_MSG_STOP_PLAY;
@@ -123,7 +123,7 @@ void smp_stop()
  * 
  * @param gain 音量(0--100)
  */
-void audio_play_set_vol_gain(int32_t gain)
+_XIF_ void audio_play_set_vol_gain(int32_t gain)
 {
     cm_set_codec_dac_gain(PLAY_CODEC_ID, 0, gain);
 }
@@ -134,7 +134,7 @@ void audio_play_set_vol_gain(int32_t gain)
  * @param cmd pa使能或失能
  * 
  */
-void audio_play_hw_pa_da_ctl(FunctionalState cmd,bool is_control_pa)
+_XIF_ void audio_play_hw_pa_da_ctl(FunctionalState cmd,bool is_control_pa)
 {
     //PA的操作需要在DAC关闭的情况下进行，不然会影响采音
     if(ENABLE == cmd)
@@ -155,7 +155,7 @@ void audio_play_hw_pa_da_ctl(FunctionalState cmd,bool is_control_pa)
     }
 }
 
-static void smp_send_msg(smp_msg_t * msg, BaseType_t *xHigherPriorityTaskWoken)
+_XIF_ static void smp_send_msg(smp_msg_t * msg, BaseType_t *xHigherPriorityTaskWoken)
 {
     if(0 != check_curr_trap())
     {
@@ -173,15 +173,17 @@ static void smp_send_msg(smp_msg_t * msg, BaseType_t *xHigherPriorityTaskWoken)
  * @param msg A pointer to a smp_msg_t structure used to input data address and callback function.
  * @return int 0:successed, not 0:failed.
  */
-static int smp_start_play_inner(smp_msg_t *msg)
+_XIF_ static int smp_start_play_inner(smp_msg_t *msg)
 {
     int ret = 0;
     short *tmp_buf;
 
     smp_info.data_addr = msg->data_addr;
     smp_info.play_end_callback = msg->play_end_callback;
+    // extern bool denoise_start_deal_flag;
+    // denoise_start_deal_flag = false;
+    vTaskDelay(50);  //延时等待状态同步
     smp_info.decoder_handle = MP3InitDecoder();
-
     do 
     {
         // malloc a buffer to recevie output data from decoder.
@@ -257,7 +259,10 @@ static int smp_start_play_inner(smp_msg_t *msg)
         //cm_write_codec(PLAY_CODEC_ID, (void*)ret_buf,portMAX_DELAY);
         static uint32_t pre_sample_rate = 0;
         static uint32_t pre_nChans = 0;
+        #if USE_HP_OUT_PRE_RSLT_AUDIO&&AUDIO_PLAYER_ENABLE
+        #else
         if((smp_info.sample_rate != mp3FrameInfo.samprate) || (smp_info.channels != mp3FrameInfo.nChans))
+        #endif
         {
             smp_info.sample_rate = mp3FrameInfo.samprate;
             smp_info.channels = mp3FrameInfo.nChans;
@@ -277,7 +282,7 @@ static int smp_start_play_inner(smp_msg_t *msg)
     return ret;
 }
 
-static void wait_codec_play_finish()
+_XIF_ static void wait_codec_play_finish()
 {
     while(cm_get_codec_empty_buffer_number(PLAY_CODEC_ID, CODEC_OUTPUT) < SMP_PCM_BUF_COUNT)
     {
@@ -293,7 +298,7 @@ static void wait_codec_play_finish()
  *              2: Decode successed,and the PCM buffer of codec manager is not full, you'd better call this function again immediately.
  *              3: End of file, there's no source data any more, end of play.
  */
-static int smp_decode_one_frame(void)
+_XIF_ static int smp_decode_one_frame(void)
 {
     int ret = 0;
     uint32_t pcm_buf;
@@ -378,12 +383,13 @@ static int smp_decode_one_frame(void)
     return ret;
 }
 
-static int smp_stop_play_inner(int32_t play_cb_state)
+_XIF_ static int smp_stop_play_inner(int32_t play_cb_state)
 {
     int ret = 0;
-
+    #if !USE_HP_OUT_PRE_RSLT_AUDIO
     cm_set_codec_mute(PLAY_CODEC_ID, CODEC_OUTPUT, 3, ENABLE);
     cm_stop_codec(PLAY_CODEC_ID, CODEC_OUTPUT);
+    #endif
     MP3FreeDecoder(smp_info.decoder_handle);
     smp_info.decoder_handle = NULL;
     ci_loginfo(LOG_AUDIO_PLAY, "Play end\r\n");
@@ -391,6 +397,16 @@ static int smp_stop_play_inner(int32_t play_cb_state)
     {
         smp_info.play_end_callback(play_cb_state);
     }
+    #if USE_HP_OUT_PRE_RSLT_AUDIO&&AUDIO_PLAYER_ENABLE
+	// extern bool denoise_init_flag;
+    // denoise_init_flag = true;
+    vTaskDelay(pdMS_TO_TICKS(50));   //等待状态同步
+    audio_pre_rslt_out_play_card_init();   //重新初始化播放器
+    // extern bool denoise_start_deal_flag;
+    // denoise_start_deal_flag = true;
+    extern uint8_t g_local_play_flag ;
+    g_local_play_flag = false;
+    #endif
     return ret;
 }
 
@@ -399,7 +415,7 @@ static int smp_stop_play_inner(int32_t play_cb_state)
  * 
  * @param pvParameters Task parameter.
  */
-static void task_simple_mp3_player(void *pvParameters)
+_XIF_ static void task_simple_mp3_player(void *pvParameters)
 {
     TickType_t wait_time = portMAX_DELAY;
     smp_info.msg_queue = xQueueCreate(SMP_MSG_QUEUE_LENGHT, sizeof(smp_msg_t));
@@ -424,6 +440,7 @@ static void task_simple_mp3_player(void *pvParameters)
                 smp_info.state = SMP_STATE_START;
                 if (smp_start_play_inner(&msg) != 0)
                 {
+                    smp_stop_play_inner(-1);
                     smp_info.state = SMP_STATE_IDLE;
                     wait_time = portMAX_DELAY;
                 }

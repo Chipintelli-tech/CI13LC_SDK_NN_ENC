@@ -27,10 +27,6 @@ typedef enum
     PA4                  = 8,   /*               PA_4            IIS0_SDO       ---            ---            PWM2           PWMP           ---           */
     PA5                  = 9,   /*               PA_5            IIS0_SCLK      ---            UART2_TX       PWM3           PWMN           ---           */
     PA6                  = 10,  /*               PA_6            IIS0_MCLK      ---            UART2_RX       PWM0           INTER_CLKOUT   ---           */
-    PA7                  = 11,  /*               PA_7            PWM0           UART1_TX       EXT_INT0       ---            ---            ---           */
-    PB0                  = 12,  /*               PB_0            PWM1           UART1_RX       EXT_INT1       ---            ---            ---           */
-    PB1                  = 13,  /*               PB_1            PWM2           UART2_TX       PWMP           ---            ---            ---           */
-    PB2                  = 14,  /*               PB_2            PWM3           UART2_RX       PWMN           ---            ---            ---           */
     PB5                  = 17,  /*               PB_5            UART0_TX       IIC0_SDA       PWM1           PWMP           ---            INTER_CLKOUT  */
     PB6                  = 18,  /*               PB_6            UART0_RX       IIC0_SCL       PWM2           PWMN           ---            ---           */
 	PB7                  = 19,  /*               PB_7            ---            ---            ---            ---            ---            ---           */

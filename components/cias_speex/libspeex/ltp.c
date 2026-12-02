@@ -54,8 +54,9 @@
 #include "ltp_bfin.h"
 #endif
 
+#pragma GCC optimize("O2")
 #ifndef OVERRIDE_INNER_PROD
-_XIF_ spx_word32_t inner_prod(const spx_word16_t *x, const spx_word16_t *y, int len)
+spx_word32_t inner_prod(const spx_word16_t *x, const spx_word16_t *y, int len)
 {
    spx_word32_t sum=0;
    len >>= 2;
@@ -140,7 +141,7 @@ static void pitch_xcorr(const spx_word16_t *_x, const spx_word16_t *_y, spx_word
 
 }
 #else
-_XIF_ static void pitch_xcorr(const spx_word16_t *_x, const spx_word16_t *_y, spx_word32_t *corr, int len, int nb_pitch, char *stack)
+static void pitch_xcorr(const spx_word16_t *_x, const spx_word16_t *_y, spx_word32_t *corr, int len, int nb_pitch, char *stack)
 {
    int i;
    for (i=0;i<nb_pitch;i++)
@@ -154,7 +155,7 @@ _XIF_ static void pitch_xcorr(const spx_word16_t *_x, const spx_word16_t *_y, sp
 #endif
 
 #ifndef OVERRIDE_COMPUTE_PITCH_ERROR
-_XIF_ static inline spx_word32_t compute_pitch_error(spx_word16_t *C, spx_word16_t *g, spx_word16_t pitch_control)
+static inline spx_word32_t compute_pitch_error(spx_word16_t *C, spx_word16_t *g, spx_word16_t pitch_control)
 {
    spx_word32_t sum = 0;
    sum = ADD32(sum,MULT16_16(MULT16_16_16(g[0],pitch_control),C[0]));
@@ -171,7 +172,7 @@ _XIF_ static inline spx_word32_t compute_pitch_error(spx_word16_t *C, spx_word16
 #endif
 
 #ifndef OVERRIDE_OPEN_LOOP_NBEST_PITCH
-_XIF_ void open_loop_nbest_pitch(spx_word16_t *sw, int start, int end, int len, int *pitch, spx_word16_t *gain, int N, char *stack)
+void open_loop_nbest_pitch(spx_word16_t *sw, int start, int end, int len, int *pitch, spx_word16_t *gain, int N, char *stack)
 {
    int i,j,k;
    VARDECL(spx_word32_t *best_score);
@@ -309,7 +310,7 @@ _XIF_ void open_loop_nbest_pitch(spx_word16_t *sw, int start, int end, int len, 
 #endif
 
 #ifndef OVERRIDE_PITCH_GAIN_SEARCH_3TAP_VQ
-_XIF_ static int pitch_gain_search_3tap_vq(
+static int pitch_gain_search_3tap_vq(
   const signed char *gain_cdbk,
   int                gain_cdbk_size,
   spx_word16_t      *C16,
@@ -346,7 +347,7 @@ _XIF_ static int pitch_gain_search_3tap_vq(
 #endif
 
 /** Finds the best quantized 3-tap pitch predictor by analysis by synthesis */
-_XIF_ static spx_word32_t pitch_gain_search_3tap(
+static spx_word32_t pitch_gain_search_3tap(
 const spx_word16_t target[],       /* Target vector */
 const spx_coef_t ak[],          /* LPCs for this subframe */
 const spx_coef_t awk1[],        /* Weighted LPCs #1 for this subframe */
@@ -532,7 +533,7 @@ int scaledown
 }
 
 /** Finds the best quantized 3-tap pitch predictor by analysis by synthesis */
-_XIF_ int pitch_search_3tap(
+int pitch_search_3tap(
 spx_word16_t target[],                 /* Target vector */
 spx_word16_t *sw,
 spx_coef_t ak[],                     /* LPCs for this subframe */
@@ -659,6 +660,7 @@ spx_word32_t *cumul_gain
    return pitch;
 }
 #endif /* DISABLE_ENCODER */
+#pragma GCC optimize("O0")   // 恢复默认优化级别，避免影响后续解码函数
 
 #ifndef DISABLE_DECODER
 _XIF_ void pitch_unquant_3tap(
@@ -762,7 +764,7 @@ int cdbk_offset
 
 #ifndef DISABLE_ENCODER
 /** Forced pitch delay and gain */
-_XIF_ int forced_pitch_quant(
+int forced_pitch_quant(
 spx_word16_t target[],                 /* Target vector */
 spx_word16_t *sw,
 spx_coef_t ak[],                     /* LPCs for this subframe */

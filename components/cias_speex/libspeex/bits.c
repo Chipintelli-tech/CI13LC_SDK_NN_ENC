@@ -89,7 +89,8 @@ _XIF_ void speex_bits_destroy(SpeexBits *bits)
    /* Will do something once the allocation is dynamic */
 }
 
-_XIF_ void speex_bits_reset(SpeexBits *bits)
+#pragma GCC optimize("O2")   // 比特流操作在编码中频繁调用，需要O2优化
+void speex_bits_reset(SpeexBits *bits)
 {
    /* We only need to clear the first byte now */
    bits->chars[0]=0;
@@ -106,7 +107,7 @@ void speex_bits_rewind(SpeexBits *bits)
    bits->overflow=0;
 }
 
-_XIF_ void speex_bits_read_from(SpeexBits *bits, const char *chars, int len)
+void speex_bits_read_from(SpeexBits *bits, const char *chars, int len)
 {
    int i;
    int nchars = len / BYTES_PER_CHAR;
@@ -143,6 +144,7 @@ _XIF_ void speex_bits_read_from(SpeexBits *bits, const char *chars, int len)
    bits->bitPtr=0;
    bits->overflow=0;
 }
+#pragma GCC optimize("O0")
 
 static void speex_bits_flush(SpeexBits *bits)
 {
@@ -185,6 +187,7 @@ void speex_bits_read_whole_bytes(SpeexBits *bits, const char *chars, int nbytes)
    bits->nbBits+=nchars<<LOG2_BITS_PER_CHAR;
 }
 
+#pragma GCC optimize("O2")   // 编码热路径：每帧编码结果输出，O2加速
 int speex_bits_write(SpeexBits *bits, char *chars, int max_nbytes)
 {
    int i;
@@ -208,6 +211,7 @@ int speex_bits_write(SpeexBits *bits, char *chars, int max_nbytes)
    return max_nchars*BYTES_PER_CHAR;
 }
 
+#pragma GCC optimize("O0")   // 恢复默认优化级别，后续非编码热路径
 int speex_bits_write_whole_bytes(SpeexBits *bits, char *chars, int max_nbytes)
 {
    int max_nchars = max_nbytes/BYTES_PER_CHAR;
@@ -226,7 +230,8 @@ int speex_bits_write_whole_bytes(SpeexBits *bits, char *chars, int max_nbytes)
    return max_nchars*BYTES_PER_CHAR;
 }
 
-_XIF_ void speex_bits_pack(SpeexBits *bits, int data, int nbBits)
+#pragma GCC optimize("O2")   // 编码热路径：位打包每子帧大量调用，O2加速
+void speex_bits_pack(SpeexBits *bits, int data, int nbBits)
 {
    unsigned int d=data;
 
@@ -268,6 +273,7 @@ _XIF_ void speex_bits_pack(SpeexBits *bits, int data, int nbBits)
       nbBits--;
    }
 }
+#pragma GCC optimize("O0")   // 恢复默认优化级别，后续为解码/unpack函数
 
 int speex_bits_unpack_signed(SpeexBits *bits, int nbBits)
 {
@@ -280,7 +286,7 @@ int speex_bits_unpack_signed(SpeexBits *bits, int nbBits)
    return d;
 }
 
-_XIF_ unsigned int speex_bits_unpack_unsigned(SpeexBits *bits, int nbBits)
+unsigned int speex_bits_unpack_unsigned(SpeexBits *bits, int nbBits)
 {
    unsigned int d=0;
    if ((bits->charPtr<<LOG2_BITS_PER_CHAR)+bits->bitPtr+nbBits>bits->nbBits)

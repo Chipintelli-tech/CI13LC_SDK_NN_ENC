@@ -47,8 +47,9 @@
 #include "vq_bfin.h"
 #endif
 
+#pragma GCC optimize("O2")
 #ifndef DISABLE_ENCODER
-_XIF_ int scal_quant(spx_word16_t in, const spx_word16_t *boundary, int entries)
+int scal_quant(spx_word16_t in, const spx_word16_t *boundary, int entries)
 {
    int i=0;
    while (i<entries-1 && in>boundary[0])
@@ -59,7 +60,7 @@ _XIF_ int scal_quant(spx_word16_t in, const spx_word16_t *boundary, int entries)
    return i;
 }
 
-_XIF_ int scal_quant32(spx_word32_t in, const spx_word32_t *boundary, int entries)
+int scal_quant32(spx_word32_t in, const spx_word32_t *boundary, int entries)
 {
    int i=0;
    while (i<entries-1 && in>boundary[0])
@@ -73,7 +74,7 @@ _XIF_ int scal_quant32(spx_word32_t in, const spx_word32_t *boundary, int entrie
 
 #if !defined(OVERRIDE_VQ_NBEST) && !defined(DISABLE_ENCODER)
 /*Finds the indices of the n-best entries in a codebook*/
-_XIF_ void vq_nbest(spx_word16_t *in, const spx_word16_t *codebook, int len, int entries, spx_word32_t *E, int N, int *nbest, spx_word32_t *best_dist, char *stack)
+void vq_nbest(spx_word16_t *in, const spx_word16_t *codebook, int len, int entries, spx_word32_t *E, int N, int *nbest, spx_word32_t *best_dist, char *stack)
 {
    int i,j,k,used;
    used = 0;
@@ -107,7 +108,7 @@ _XIF_ void vq_nbest(spx_word16_t *in, const spx_word16_t *codebook, int len, int
 
 #if !defined(OVERRIDE_VQ_NBEST_SIGN) && !defined(DISABLE_WIDEBAND) && !defined(DISABLE_ENCODER)
 /*Finds the indices of the n-best entries in a codebook with sign*/
-_XIF_ void vq_nbest_sign(spx_word16_t *in, const spx_word16_t *codebook, int len, int entries, spx_word32_t *E, int N, int *nbest, spx_word32_t *best_dist, char *stack)
+void vq_nbest_sign(spx_word16_t *in, const spx_word16_t *codebook, int len, int entries, spx_word32_t *E, int N, int *nbest, spx_word32_t *best_dist, char *stack)
 {
    int i,j,k, sign, used;
    used=0;
@@ -145,3 +146,4 @@ _XIF_ void vq_nbest_sign(spx_word16_t *in, const spx_word16_t *codebook, int len
    }
 }
 #endif /* !defined(OVERRIDE_VQ_NBEST_SIGN) && !defined(DISABLE_WIDEBAND) && !defined(DISABLE_ENCODER) */
+#pragma GCC optimize("O0")   // 恢复默认优化级别

@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "user_config.h"
+#include "sdk_default_config.h"
 #include "ci13lc_system.h"
 
 #define STRINGIFY(x) #x

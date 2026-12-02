@@ -99,6 +99,7 @@ static inline void target_update(spx_word16_t *t, spx_word16_t g, spx_word16_t *
 
 
 
+#pragma GCC optimize("O2")   // 编码码本搜索热路径（complexity=1时走N1分支），计算密集
 static void split_cb_search_shape_sign_N1(
 spx_word16_t target[],			/* target vector */
 spx_coef_t ak[],			/* LPCs for this subframe */
@@ -515,6 +516,7 @@ int   update_target
          target[j]=SUB16(target[j],PSHR16(r2[j],2));
    }
 }
+#pragma GCC optimize("O0")   // 恢复默认优化级别，避免影响后续解码函数
 #endif /* DISABLE_ENCODER */
 
 #ifndef DISABLE_DECODER
@@ -606,7 +608,7 @@ int   update_target
 #endif /* DISABLE_ENCODER */
 
 #ifndef DISABLE_DECODER
-void noise_codebook_unquant(
+_XIF_ void noise_codebook_unquant(
 spx_sig_t *exc,
 const void *par,                      /* non-overlapping codebook */
 int   nsf,                      /* number of samples in subframe */

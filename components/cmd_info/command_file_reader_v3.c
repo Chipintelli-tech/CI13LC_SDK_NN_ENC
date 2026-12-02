@@ -143,7 +143,7 @@ uint32_t cmd_file_change_model(uint32_t model_id)
         }
         if (i > cmd_file_header.model_number)
         {
-            mprintf("error model id\n");
+            ci_logerr(LOG_CMD_INFO, "error model id\n");
             return 2;
         }   
         cmd_file_reader_free(p_cmd_models_table);

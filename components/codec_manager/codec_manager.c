@@ -559,7 +559,7 @@ _XIF_ int cm_config_pcm_buffer(int codec_index, io_direction_t io_dir, cm_pcm_bu
             void *p = (void*)(((uint32_t)pcm_buffer_info->play_buffer_info.pcm_buffer) + pcm_buffer_info->play_buffer_info.buffer_size*i);
             if (!p)
             {
-                ci_logerr(CI_LOG_ERROR, "not enough memory\n");
+                ci_logerr(LOG_CODEC_MANAGE, "not enough memory\n");
             }
             else
             {
@@ -657,7 +657,7 @@ int cm_start_codec(int codec_index, io_direction_t io_dir)
         if (pdTRUE == xResult)
         {
             play_buffer_queue->data_end_addr = play_buffer_queue->data_begin_addr + code_info_p->play_buffer_info.buffer_size;
-            ci_logdebug(LOG_AUDIO_PLAY, "get0,%x\n", play_buffer_queue->data_begin_addr);
+            ci_logdebug(LOG_CODEC_MANAGE, "get0,%x\n", play_buffer_queue->data_begin_addr);
         }
         else
         {
@@ -738,13 +738,13 @@ int cm_read_codec(int codec_index, uint32_t * data_addr, uint32_t * data_size,ui
 {
     if (MAX_CODEC_NUM <= codec_index)
     {
-        ci_logerr(CI_LOG_ERROR, "parameter error\n");
+        ci_logerr(LOG_CODEC_MANAGE, "cm param error\n");
         return 1;
     }
 
     if (!cm.reg_flag[codec_index])
     {
-        ci_logerr(CI_LOG_ERROR, "specified codec_index %d is not registered0\n", codec_index);
+        ci_logerr(LOG_CODEC_MANAGE, "codec %d isn't regd\n", codec_index);
         return 2;
     }
 
@@ -777,19 +777,19 @@ int cm_write_codec(int codec_index, void * pcm_buffer,uint32_t wait_tick)
 {
     if (MAX_CODEC_NUM <= codec_index)
     {
-        ci_logerr(CI_LOG_ERROR, "parameter error\n");
+        ci_logerr(LOG_CODEC_MANAGE, "cm param error\n");
         return 1;
     }
 
     if (!cm.reg_flag[codec_index])
     {
-        ci_logerr(CI_LOG_ERROR, "specified codec_index %d is not registered1\n", codec_index);
+        ci_logerr(LOG_CODEC_MANAGE, "codec %d isn't regd\n", codec_index);
         return 2;
     }
 
     if (!cm.codec_info[codec_index].play_buffer_queue.idle_queue)
     {
-        ci_logerr(CI_LOG_ERROR, "specified codec is not configered\n");
+        ci_logerr(LOG_CODEC_MANAGE, "codec %d isn't cfgd\n");
         return 3;
     }
     
@@ -803,12 +803,12 @@ int cm_write_codec(int codec_index, void * pcm_buffer,uint32_t wait_tick)
     else
     {
         rst = xQueueSend(cm.codec_info[codec_index].play_buffer_queue.busy_queue, &pcm_buffer, wait_tick);
-        ci_logdebug(LOG_AUDIO_PLAY, "write,%x\n", (uint32_t)pcm_buffer);
+        ci_logdebug(LOG_CODEC_MANAGE, "write,%x\n", (uint32_t)pcm_buffer);
     }
 
     if (rst != pdTRUE)
     {
-        mprintf("send msg err[%d]\n",codec_index);
+        ci_logerr(LOG_CODEC_MANAGE, "send to queue fail,code %d\n", codec_index);
     }
     return 0;
 }
@@ -820,20 +820,20 @@ void cm_get_pcm_buffer(int codec_index,uint32_t* ret_buf,uint32_t wait_tick)
     {
         if (MAX_CODEC_NUM <= codec_index)
         {
-            ci_logerr(CI_LOG_ERROR, "parameter error\n");
+            ci_logerr(LOG_CODEC_MANAGE, "cm param error\n");
             break;
         }
 
         if (!cm.reg_flag[codec_index])
         {
-            ci_logerr(CI_LOG_ERROR, "specified codec_index %d is not registered2\n", codec_index);
+            ci_logerr(LOG_CODEC_MANAGE, "codec %d isn't regd\n", codec_index);
             while(1);
             break;
         }
 
         if (!cm.codec_info[codec_index].play_buffer_queue.idle_queue)
         {
-            ci_logerr(CI_LOG_ERROR, "specified codec is not configered\n");
+            ci_logerr(LOG_CODEC_MANAGE, "codec %d isn't cfgd\n");
             break;
         }
         
@@ -849,10 +849,10 @@ void cm_get_pcm_buffer(int codec_index,uint32_t* ret_buf,uint32_t wait_tick)
             rst = xQueueReceive(cm.codec_info[codec_index].play_buffer_queue.idle_queue, &ret, wait_tick);
         }
         
-        ci_logdebug(LOG_AUDIO_PLAY, "decode,%x\n", ret);
+        ci_logdebug(LOG_CODEC_MANAGE, "decode,%x\n", ret);
         if (rst != pdTRUE)
         {
-            mprintf("no pcm buffer\n");
+            ci_logwarn(LOG_CODEC_MANAGE, "no pcm buffer\n");
         }
     }while(0);
 
@@ -863,13 +863,13 @@ int cm_release_pcm_buffer(int codec_index, io_direction_t io_dir, void * pcm_buf
 {
     if (MAX_CODEC_NUM <= codec_index)
     {
-        ci_logerr(CI_LOG_ERROR, "parameter error\n");
+        ci_logerr(LOG_CODEC_MANAGE, "cm param error\n");
         return 1;
     }
 
     if (!cm.reg_flag[codec_index])
     {
-        ci_logerr(CI_LOG_ERROR, "specified codec_index %d is not registered3\n", codec_index);
+        ci_logerr(LOG_CODEC_MANAGE, "codec %d isn't regd\n", codec_index);
         return 2;
     }
 
@@ -877,11 +877,11 @@ int cm_release_pcm_buffer(int codec_index, io_direction_t io_dir, void * pcm_buf
     {
         if (!cm.codec_info[codec_index].play_buffer_queue.idle_queue)
         {
-            ci_logerr(CI_LOG_ERROR, "specified codec is not configered\n");
+            ci_logerr(LOG_CODEC_MANAGE, "codec %d isn't cfgd\n");
             return 3;
         }
         xQueueSend(cm.codec_info[codec_index].play_buffer_queue.idle_queue, &pcm_buffer, portMAX_DELAY);
-        ci_logdebug(LOG_AUDIO_PLAY, "release,%x\n", pcm_buffer);
+        ci_logdebug(LOG_CODEC_MANAGE, "release,%x\n", pcm_buffer);
     }
     return 0;
 }
@@ -1005,7 +1005,7 @@ int cm_set_codec_mute(int codec_index, io_direction_t io_dir, int channel_flag, 
         }
         else
         {
-            mprintf("cha err\n");
+            ci_logwarn(LOG_CODEC_MANAGE, "cha err\n");
         }
     }   
 }
@@ -1034,9 +1034,6 @@ void cm_input_interrupt_handler(IISDMAChax dma_channel, BaseType_t * xHigherPrio
             // 读指针回环
             record_buffer_queue->read_addr = (uint32_t)record_buffer_info->pcm_buffer;
         }
-        // volatile uint32_t delay = 10000;
-        // while(delay--);
-        
         // mprintf("record buffer overflow!\n");
     }
     else
@@ -1059,7 +1056,7 @@ void cm_output_interrupt_handler(IISDMAChax dma_channel, BaseType_t * xHigherPri
         if ((char*)play_buffer_queue->last_data_begin_addr != cm.zero_buffer)
         {
             xQueueSendFromISR(play_buffer_queue->idle_queue, &(play_buffer_queue->last_data_begin_addr), xHigherPriorityTaskWoken);
-            ci_logdebug(LOG_AUDIO_PLAY, "idle,%x\n", play_buffer_queue->last_data_begin_addr); 
+            ci_logdebug(LOG_CODEC_MANAGE, "idle,%x\n", play_buffer_queue->last_data_begin_addr); 
             play_buffer_queue->last_data_begin_addr = 0;
             extern void send_one_buf_done_event(void * xHigherPriorityTaskWoken); 
             //启动了播报才能打开这个
@@ -1082,14 +1079,14 @@ void cm_output_interrupt_handler(IISDMAChax dma_channel, BaseType_t * xHigherPri
         {
             //队列里面有数据可以播放
             play_buffer_queue->data_end_addr = play_buffer_queue->data_begin_addr + code_info_p->play_buffer_info.buffer_size;
-            ci_logdebug(LOG_AUDIO_PLAY, "play,%x\n", play_buffer_queue->data_begin_addr);
+            ci_logdebug(LOG_CODEC_MANAGE, "play,%x\n", play_buffer_queue->data_begin_addr);
         }
         else
         {
             // 无数据可以播放，就播放0 buffer.
             play_buffer_queue->data_begin_addr = (uint32_t)cm.zero_buffer;
             play_buffer_queue->data_end_addr = play_buffer_queue->data_begin_addr + code_info_p->play_buffer_info.block_size;//(uint32_t)&cm.zero_buffer[ZERO_BUFFER_SIZE];
-            ci_logdebug(LOG_AUDIO_PLAY, "zer,%x\n", play_buffer_queue->data_begin_addr);
+            ci_logdebug(LOG_CODEC_MANAGE, "zer,%x\n", play_buffer_queue->data_begin_addr);
         }
         play_buffer_queue->data_current_addr = play_buffer_queue->data_begin_addr;        
     }

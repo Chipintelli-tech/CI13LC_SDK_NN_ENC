@@ -75,8 +75,9 @@ typedef struct
 // }ci_ssp_config_t;
 typedef struct ci_ssp_config_st {
   ci_ssp_st alc_auto_switch;		//alc_动态alc
+  ci_ssp_st ai_noise_est;		  //噪声估计
   ci_ssp_st stft;					//fft
-  ci_ssp_st ai_denoise;             //ai_denoise
+  ci_ssp_st nn_denoise;             //nn_denoise
   ci_ssp_st istft;				    //ifft
   ci_ssp_st agc;
   ci_ssp_st eq;
@@ -227,13 +228,16 @@ extern "C"
  */
   int ci_iis_out_audio_processing(void *handle, void *wrapfft_audio_t);
 
+  void * ci_ai_noise_est_init(void *module_config, void *wrapfft_audio_t);
+  void * ci_ai_noise_est_processing(void *handle, void *wrapfft_audio_t);
+
   void *ci_alc_auto_switch_module_init(void *module_config, void *wrapfft_audio_t);
 
   int ci_alc_auto_switch_processing(void *handle, void *wrapfft_audio_t);
   void set_ssp_registe(audio_capture_t* audio_capture, ci_ssp_st* ci_ssp, int module_num);
 
-  void *ci_ai_denoise_module_init(void *module_config, void *wrapfft_audio_t);
-  int ci_ai_denoise_processing(void *handle, void *wrapfft_audio_t);
+  void *ci_nn_denoise_module_init(void *module_config, void *wrapfft_audio_t);
+  int ci_nn_denoise_processing(void *handle, void *wrapfft_audio_t);
 
   void *ci_drc_module_init(void *module_config, void *wrapfft_audio_t);
   int ci_drc_processing(void *handle, void *wrapfft_audio_t);

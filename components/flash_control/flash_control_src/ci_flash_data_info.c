@@ -81,7 +81,7 @@ _XIF_ uint32_t get_group_addr(uint32_t partition_addr, uint16_t group_id)
     }
     else
     {
-        ci_logerr(LOG_FLASH_CTL, "not enough memory 9\n");
+        ci_logerr(LOG_FLASH_DATA, "not enough memory\n");
     }
     
     return ret;
@@ -105,7 +105,7 @@ _XIF_ file_table_t * get_file_table(uint32_t group_addr)
     }    
     else
     {
-        ci_logerr(LOG_FLASH_CTL, "not enough memory 10\n");
+        ci_logerr(LOG_FLASH_DATA, "not enough memory\n");
     }
 
     return NULL;
@@ -164,7 +164,7 @@ static int user_encrypt(char * in_buffer, int in_len, char *out_buffer, int out_
 }
 #endif
 
-uint16_t get_partition_list_checksum(partition_table_t *file_config)
+_XIF_ uint16_t get_partition_list_checksum(partition_table_t *file_config)
 {
     int len = sizeof(partition_table_t) - 2;
     uint16_t sum = 0;
@@ -317,7 +317,7 @@ _XIF_ uint32_t get_asr_addr_by_id(int asr_id, uint32_t *p_asr_addr, uint32_t *p_
 {
     if(((asr_id+1)>cmd_file_get_model_number())||(asr_id<0))
     {
-        mprintf("asr_mode id err\n");
+        ci_logerr(LOG_CMD_INFO, "asr_mode id err\n");
         return 0;
     }
     
@@ -328,7 +328,7 @@ _XIF_ uint32_t get_asr_addr_by_id(int asr_id, uint32_t *p_asr_addr, uint32_t *p_
     }
     else
     {
-        mprintf("get_file_addr:asr err\n");
+        ci_logerr(LOG_CMD_INFO, "get_file_addr:asr err\n");
         return 0;
     }
     
@@ -406,7 +406,10 @@ _XIF_ uint32_t get_current_model_addr(uint32_t *p_dnn_addr, uint32_t *p_dnn_size
     
     if (failed)
     {
-        while(1)mprintf("Error data in flash\n");
+        while(1)
+        {
+            ci_logerr(LOG_CMD_INFO, "Error data in flash\n");
+        }
     }
     else
     {
@@ -430,7 +433,7 @@ _XIF_ uint32_t get_userfile_addr(uint16_t file_id, uint32_t *p_file_addr, uint32
     return 1;
 }
 
-partition_table_t * get_partition_table(void)
+_XIF_ partition_table_t * get_partition_table(void)
 {
     return &partition_table;
 }
@@ -468,7 +471,7 @@ uint32_t cached_flash_reader_read(int32_t read_offset, uint8_t *read_buffer, uin
 {
     if(read_length <= CFR_CATCH_SIZE)
     {
-        //mprintf("read_length %d\n",read_length);
+        //ci_logdebug(LOG_CMD_INFO, "read_length %d\n",read_length);
         uint32_t first_read_length = 0;
         uint32_t second_read_length = 0;
     
@@ -513,7 +516,7 @@ uint32_t cached_flash_reader_read(int32_t read_offset, uint8_t *read_buffer, uin
     }
     else
     {
-        //mprintf("read_length %d\n",read_length);
+        //ci_logdebug(LOG_CMD_INFO, "read_length %d\n",read_length);
         int32_t start_offset = cached_flash_reader_info.start_addr_in_flash + read_offset;
         post_read_flash((char *)read_buffer, start_offset, read_length);
     }

@@ -16,23 +16,6 @@
 #define RECORD_HEAD_INFO_PAGE             10
 #define RECORD_BACKUP_LEN                 (32*1024)
 #define RECORD_HEAD_INFO_ADDR             0x1F0000
-#define RECORD_FLASH_START_ADDR           0x80000
-typedef enum 
-{
-    KEY_STATE_IDLE,
-    KEY_STATE_PRESSED,
-    KEY_STATE_WAIT_DOUBLE,
-    KEY_STATE_WAIT_RELEASE,
-} KeyState;
-
-typedef struct 
-{
-    KeyState state;
-    uint32_t press_time;
-    uint32_t release_time;
-    bool key_pressed;
-} KeyDetector;
-
 
 typedef enum
 {
@@ -105,4 +88,13 @@ void give_flash_record_sem(void);
 void wait_flash_play_sem(void);
 void give_flash_play_sem(void);
 void rtc_record_task_init(void);
+
+// 录音/回放控制接口，供按键与协议命令共同调用
+void rtc_record_start(void);
+void rtc_record_end(void);
+void rtc_play_new(void);
+void rtc_play_stop(void);
+void rtc_play_next(void);
+void rtc_record_led_ctrl(uint8_t on);
+void rtc_vox_led_ctrl(uint8_t on);
 #endif  //__CI_FLASH_RECORD_PLAY_HANDLE_H__

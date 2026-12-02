@@ -26,13 +26,13 @@
 ****************************************************************************/
 
 
-_XIF_ static void ci_buffer_manage_enter_critcal(void)
+static void ci_buffer_manage_enter_critcal(void)
 {
 
 }
 
 
-_XIF_ static void ci_buffer_manage_exit_critcal(void)
+static void ci_buffer_manage_exit_critcal(void)
 {
 
 }
@@ -92,7 +92,7 @@ _XIF_ uint32_t ci_buffer_init(buffer_manage_t* buffer_info_p,buffer_manage_init_
     ci_buffer_manage_exit_critcal();
 
     #if CI_BUFFER_MAG_PRINT_ENABLE
-    mprintf("buffer id[0x%x] init done\n",buffer_info_p->buffer_id);
+    ci_logdebug(LOG_ASR, "buffer id[0x%x] init done\n",buffer_info_p->buffer_id);
     #endif
     return buffer_addr;
 }
@@ -105,8 +105,9 @@ _XIF_ uint32_t ci_buffer_init(buffer_manage_t* buffer_info_p,buffer_manage_init_
 
 注意buffer回环*/
 //这个函数不做什么buffer满了的判断，你让它写它就写，覆盖就覆盖
+#pragma GCC optimize("O2") 
 // #pragma GCC optimize("O0")
-_XIF_ uint32_t ci_buffer_get_write_ptr(buffer_manage_t* buffer_info_p,uint32_t src_addr,
+uint32_t ci_buffer_get_write_ptr(buffer_manage_t* buffer_info_p,uint32_t src_addr,
                                 uint16_t frm_num,bool is_cpy_to_buffer)
 {
     ci_buffer_manage_enter_critcal();
@@ -192,7 +193,7 @@ _XIF_ uint32_t ci_buffer_get_write_ptr(buffer_manage_t* buffer_info_p,uint32_t s
     #if CI_BUFFER_MAG_PRINT_ENABLE
     //写的buffer是第多少个
     uint32_t buffer_num = (write_ptr - buffer_info_p->buffer_start_addr) / buffer_info_p->write_frm_size;
-    mprintf("write_ptr[0x%x] = [%d] 0x%x\n",buffer_info_p->buffer_id,buffer_num,write_ptr);
+    ci_logdebug(LOG_ASR, "write_ptr[0x%x] = [%d] 0x%x\n",buffer_info_p->buffer_id,buffer_num,write_ptr);
     #endif
     ci_buffer_manage_exit_critcal();
     return write_ptr;
@@ -200,7 +201,7 @@ _XIF_ uint32_t ci_buffer_get_write_ptr(buffer_manage_t* buffer_info_p,uint32_t s
 
 
 // #pragma GCC optimize("O0")
-_XIF_ void ci_buffer_write_done(buffer_manage_t* buffer_info_p,bool is_judge_buffer_overflow)
+void ci_buffer_write_done(buffer_manage_t* buffer_info_p,bool is_judge_buffer_overflow)
 {
     ci_buffer_manage_enter_critcal();
     if(!(buffer_info_p->is_writing))
@@ -235,11 +236,11 @@ _XIF_ void ci_buffer_write_done(buffer_manage_t* buffer_info_p,bool is_judge_buf
     }
 
     #if CI_BUFFER_MAG_PRINT_ENABLE
-    mprintf("valid_buffer_size[0x%x] = %d\n",buffer_info_p->buffer_id,buffer_info_p->valid_buffer_size);
+    ci_logdebug(LOG_ASR, "valid_buffer_size[0x%x] = %d\n",buffer_info_p->buffer_id,buffer_info_p->valid_buffer_size);
     #endif
 
     #if CI_BUFFER_MAG_PRINT_ENABLE
-    mprintf("w_r_diff_size[0x%x] = %d\n",buffer_info_p->buffer_id,buffer_info_p->w_r_diff_size);
+    ci_logdebug(LOG_ASR, "w_r_diff_size[0x%x] = %d\n",buffer_info_p->buffer_id,buffer_info_p->w_r_diff_size);
     #endif
 
     buffer_info_p->ask_write_frm_num = 0;
@@ -248,7 +249,7 @@ _XIF_ void ci_buffer_write_done(buffer_manage_t* buffer_info_p,bool is_judge_buf
 
 
 // #pragma GCC optimize("O0")
-_XIF_ uint32_t ci_buffer_get_read_ptr(buffer_manage_t* buffer_info_p,uint16_t frm_num,
+uint32_t ci_buffer_get_read_ptr(buffer_manage_t* buffer_info_p,uint16_t frm_num,
                                 bool is_cpy_to_buffer,uint32_t dst_addr)
 {
     ci_buffer_manage_enter_critcal();
@@ -301,7 +302,7 @@ _XIF_ uint32_t ci_buffer_get_read_ptr(buffer_manage_t* buffer_info_p,uint16_t fr
     #if CI_BUFFER_MAG_PRINT_ENABLE
     //写的buffer是第多少个
     uint32_t buffer_num = (read_ptr - buffer_info_p->buffer_start_addr) / buffer_info_p->read_frm_size;
-    mprintf("get read_ptr[0x%x] = [%d] 0x%x\n",buffer_info_p->buffer_id,buffer_num,read_ptr);
+    ci_logdebug(LOG_ASR, "get read_ptr[0x%x] = [%d] 0x%x\n",buffer_info_p->buffer_id,buffer_num,read_ptr);
     #endif
 
     #if CI_BUFFER_MAG_PRINT_ENABLE
@@ -314,7 +315,7 @@ _XIF_ uint32_t ci_buffer_get_read_ptr(buffer_manage_t* buffer_info_p,uint16_t fr
 
 
 // #pragma GCC optimize("O0")
-_XIF_ void ci_buffer_read_done(buffer_manage_t* buffer_info_p)
+void ci_buffer_read_done(buffer_manage_t* buffer_info_p)
 {
     ci_buffer_manage_enter_critcal();
     if(!buffer_info_p->is_reading)
@@ -326,7 +327,7 @@ _XIF_ void ci_buffer_read_done(buffer_manage_t* buffer_info_p)
     uint16_t read_size = buffer_info_p->read_frm_size * frm_num;
     buffer_info_p->w_r_diff_size -= read_size;
     #if CI_BUFFER_MAG_PRINT_ENABLE
-    mprintf("w_r_diff_size[0x%x] = %d\n",buffer_info_p->buffer_id,buffer_info_p->w_r_diff_size);
+    ci_logdebug(LOG_ASR, "w_r_diff_size[0x%x] = %d\n",buffer_info_p->buffer_id,buffer_info_p->w_r_diff_size);
     #endif
     buffer_info_p->ask_read_frm_num = 0;
     ci_buffer_manage_exit_critcal();
@@ -341,7 +342,7 @@ _XIF_ void ci_buffer_read_done(buffer_manage_t* buffer_info_p)
  * @param frn_num 需要回退的帧数
  */
 // #pragma GCC optimize("O0")
-_XIF_ void ci_buffer_read_ptr_back(buffer_manage_t* buffer_info_p,uint16_t frn_num)
+void ci_buffer_read_ptr_back(buffer_manage_t* buffer_info_p,uint16_t frn_num)
 {
     ci_buffer_manage_enter_critcal();
     uint32_t w_r_diff_size = buffer_info_p->w_r_diff_size;
@@ -377,12 +378,12 @@ _XIF_ void ci_buffer_read_ptr_back(buffer_manage_t* buffer_info_p,uint16_t frn_n
     }
 
     #if CI_BUFFER_MAG_PRINT_ENABLE
-    mprintf("w_r_diff_size[0x%x] = %d\n",buffer_info_p->buffer_id,buffer_info_p->w_r_diff_size);
+    ci_logdebug(LOG_ASR, "w_r_diff_size[0x%x] = %d\n",buffer_info_p->buffer_id,buffer_info_p->w_r_diff_size);
     #endif
 
     #if CI_BUFFER_MAG_PRINT_ENABLE
     uint32_t buffer_num = (buffer_info_p->read_ptr - buffer_info_p->buffer_start_addr) / buffer_info_p->read_frm_size;
-    mprintf("read_ptr[0x%x] = [%d] %x\n",buffer_info_p->buffer_id,buffer_num,buffer_info_p->read_ptr);
+    ci_logdebug(LOG_ASR, "read_ptr[0x%x] = [%d] %x\n",buffer_info_p->buffer_id,buffer_num,buffer_info_p->read_ptr);
     #endif
 
     ci_buffer_manage_exit_critcal();
@@ -395,7 +396,7 @@ _XIF_ void ci_buffer_read_ptr_back(buffer_manage_t* buffer_info_p,uint16_t frn_n
  * @param buffer_info_p 
  */
 // #pragma GCC optimize("O0")
-_XIF_ void ci_buffer_state_reset(buffer_manage_t* buffer_info_p)
+void ci_buffer_state_reset(buffer_manage_t* buffer_info_p)
 {
     ci_buffer_manage_enter_critcal();
     buffer_info_p->valid_buffer_size = 0;
@@ -404,4 +405,5 @@ _XIF_ void ci_buffer_state_reset(buffer_manage_t* buffer_info_p)
     buffer_info_p->read_ptr = buffer_info_p->buffer_start_addr;
     ci_buffer_manage_exit_critcal();
 }
+#pragma GCC optimize("O0")   // 恢复默认优化级别
 

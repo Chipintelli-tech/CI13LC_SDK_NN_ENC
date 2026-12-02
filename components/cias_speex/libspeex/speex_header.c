@@ -45,7 +45,7 @@
 #endif
 
 /** Convert little endian */
-_XIF_ static inline spx_int32_t le_int(spx_int32_t i)
+static inline spx_int32_t le_int(spx_int32_t i)
 {
 #if !defined(__LITTLE_ENDIAN__) && ( defined(WORDS_BIGENDIAN) || defined(__BIG_ENDIAN__) )
    spx_uint32_t ui, ret;
@@ -83,7 +83,7 @@ typedef struct SpeexHeader {
 } SpeexHeader;
 */
 
-_XIF_ void speex_init_header(SpeexHeader *header, int rate, int nb_channels, const SpeexMode *m)
+void speex_init_header(SpeexHeader *header, int rate, int nb_channels, const SpeexMode *m)
 {
    int i;
    const char *h="Speex   ";
@@ -118,7 +118,7 @@ _XIF_ void speex_init_header(SpeexHeader *header, int rate, int nb_channels, con
    header->reserved2 = 0;
 }
 
-_XIF_ char *speex_header_to_packet(SpeexHeader *header, int *size)
+char *speex_header_to_packet(SpeexHeader *header, int *size)
 {
    SpeexHeader *le_header;
    le_header = (SpeexHeader*)speex_alloc(sizeof(SpeexHeader));
@@ -142,7 +142,7 @@ _XIF_ char *speex_header_to_packet(SpeexHeader *header, int *size)
    return (char *)le_header;
 }
 
-_XIF_ SpeexHeader *speex_packet_to_header(char *packet, int size)
+SpeexHeader *speex_packet_to_header(char *packet, int size)
 {
    int i;
    SpeexHeader *le_header;
@@ -196,7 +196,7 @@ _XIF_ SpeexHeader *speex_packet_to_header(char *packet, int size)
 
 }
 
-_XIF_ void speex_header_free(void *ptr)
+void speex_header_free(void *ptr)
 {
    speex_free(ptr);
 }

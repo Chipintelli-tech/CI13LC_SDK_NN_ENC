@@ -1,4 +1,4 @@
-﻿
+
 #include "stdio.h"
 #include "ci_spiflash.h"
 // #include "flash_rw_process.h"
@@ -76,7 +76,7 @@ static cmd_file_header_t cmd_file_header = {0};
 static model_header_t model_header ={0};
 
 
-uint32_t cmd_file_reader_init(uint32_t start_addr_in_flash)
+_XIF_ uint32_t cmd_file_reader_init(uint32_t start_addr_in_flash)
 {
 	cmd_file_start_addr_in_flash = start_addr_in_flash;
 	uint32_t offset = start_addr_in_flash;
@@ -88,7 +88,7 @@ uint32_t cmd_file_reader_init(uint32_t start_addr_in_flash)
 }
 
 
-uint32_t cmd_file_get_model_number()
+_XIF_ uint32_t cmd_file_get_model_number()
 {
 	return cmd_file_header.model_number;
 }
@@ -142,7 +142,7 @@ uint32_t cmd_file_change_model(uint32_t model_id)
         }
         if (i > cmd_file_header.model_number)
         {
-            mprintf("error model id\n");
+            ci_logerr(LOG_CMD_INFO, "error model id\n");
             return 2;
         }   
         cmd_file_reader_free(p_cmd_models_table);
@@ -154,7 +154,7 @@ uint32_t cmd_file_change_model(uint32_t model_id)
     }
 }
 
-uint32_t cmd_file_get_max_model_group_id()
+_XIF_ uint32_t cmd_file_get_max_model_group_id()
 {
     uint32_t models_table_size = sizeof(cmd_models_table_item_t)*cmd_file_header.model_number;
     cmd_models_table_item_t *p_cmd_models_table = (cmd_models_table_item_t *)cmd_file_reader_malloc(models_table_size);
@@ -222,7 +222,7 @@ uint32_t cmd_file_get_cur_model_dnn_id()
     return model_header.dnn_id;
 }
 
-uint32_t cmd_file_get_cur_model_id(uint32_t *p_dnn_id, uint32_t *p_asr_id)
+_XIF_ uint32_t cmd_file_get_cur_model_id(uint32_t *p_dnn_id, uint32_t *p_asr_id)
 {
     if (p_dnn_id)
     {
@@ -235,12 +235,12 @@ uint32_t cmd_file_get_cur_model_id(uint32_t *p_dnn_id, uint32_t *p_asr_id)
     return 0;
 }
 
-uint32_t cmd_file_get_command_number()
+_XIF_ uint32_t cmd_file_get_command_number()
 {
 	return model_header.command_number;
 }
 
-uint32_t cmd_file_read_command_table(void* table_buffer)
+_XIF_ uint32_t cmd_file_read_command_table(void* table_buffer)
 {
 	uint32_t offset = cmd_file_start_addr_in_flash + model_header.command_table_offset;
 	uint32_t size = sizeof(command_info_t)*model_header.command_number;
@@ -249,12 +249,12 @@ uint32_t cmd_file_read_command_table(void* table_buffer)
 	return 0;
 }
 
-uint32_t cmd_file_get_special_word_number()
+_XIF_ uint32_t cmd_file_get_special_word_number()
 {
 	return model_header.special_word_number;
 }
 
-uint32_t cmd_file_read_special_word_table(void* table_buffer)
+_XIF_ uint32_t cmd_file_read_special_word_table(void* table_buffer)
 {
 	uint32_t offset = cmd_file_start_addr_in_flash + model_header.special_word_wait_count_table_offset;
 	uint32_t size = sizeof(special_wait_count_t)*model_header.special_word_number;
@@ -263,7 +263,7 @@ uint32_t cmd_file_read_special_word_table(void* table_buffer)
 	return 0;
 }
 
-uint32_t cmd_file_read_string_index_table(void* table_buffer)
+_XIF_ uint32_t cmd_file_read_string_index_table(void* table_buffer)
 {
 	uint32_t offset = cmd_file_start_addr_in_flash + model_header.cmd_string_index_table_offset;
 	uint32_t size = sizeof(command_string_index_t)*model_header.command_number;
@@ -278,7 +278,7 @@ uint32_t cmd_file_get_string_table_size()
 	return model_header.cmd_string_table_size;
 } 
 
-uint32_t cmd_file_read_string_table(void* table_buffer)
+_XIF_ uint32_t cmd_file_read_string_table(void* table_buffer)
 {
 	uint32_t offset = cmd_file_start_addr_in_flash + model_header.cmd_string_table_offset;
 	uint32_t size = model_header.cmd_string_table_size;
@@ -287,12 +287,12 @@ uint32_t cmd_file_read_string_table(void* table_buffer)
 	return 0;
 }
 
-uint32_t cmd_file_get_voice_number()
+_XIF_ uint32_t cmd_file_get_voice_number()
 {
 	return cmd_file_header.voice_number;
 }
 
-uint32_t cmd_file_read_voice_table(void* table_buffer) 
+_XIF_ uint32_t cmd_file_read_voice_table(void* table_buffer)
 {
 	uint32_t offset = cmd_file_start_addr_in_flash + cmd_file_header.voice_table_offset;
 	uint32_t size = sizeof(voice_info_t)* cmd_file_header.voice_number;
@@ -301,17 +301,17 @@ uint32_t cmd_file_read_voice_table(void* table_buffer)
     return 0;
 }
 
-uint32_t cmd_file_get_max_command_number()
+_XIF_ uint32_t cmd_file_get_max_command_number()
 {
     return max_command_number;
 }
 
-uint32_t cmd_file_get_max_special_word_number()
+_XIF_ uint32_t cmd_file_get_max_special_word_number()
 {
     return max_special_word_number;
 }
 
-uint32_t cmd_file_get_max_cmd_string_table_size()
+_XIF_ uint32_t cmd_file_get_max_cmd_string_table_size()
 {
     return max_cmd_string_table_size;
 }

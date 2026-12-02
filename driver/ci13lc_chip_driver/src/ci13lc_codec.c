@@ -248,7 +248,7 @@ void inner_codec_set_input_mode(inner_codec_cha_sel_t cha,inner_codec_input_mode
  * 
  * @param gain 
  */
-static void inner_codec_set_mic_gain(inner_codec_cha_sel_t cha,inner_codec_mic_amplify_t gain)
+void inner_codec_set_mic_gain(inner_codec_cha_sel_t cha,inner_codec_mic_amplify_t gain)
 {
     CODEC->pga_gain_reg[cha] &= ~(0x7 << 5);
     CODEC->pga_gain_reg[cha] |= (gain << 5);
@@ -693,8 +693,6 @@ void alc_init_config(void)
         {
             reg_data_p[j] = alc_reg_init_config_data[j];
         }
-        // reg_data_p[11] = 0x01;
-        
     }
 }
 
@@ -734,7 +732,6 @@ void inner_codec_micbias_set(inner_codec_micbias_t bias)
 #define ALC_CONTROL_PGA_R (INNER_CODEC_GATE_ENABLE)
 #define HPF_GATE    (0)//0为打开，1为关闭
 #define HPF_CONFIG  (INNER_CODEC_HIGHPASS_CUT_OFF_20HZ)
-
 
 /**
  * @brief 包括CODEC整个的初始化，ADC、DAC的初始化
@@ -781,7 +778,10 @@ int icodec_init(cm_codec_hw_info_t * codec_hw_info)
     CODEC->reg2 &= ~(0x03 << 3);
     CODEC->reg2 |= codec_adc_df[codec_hw_info->input_iis.iis_data_format] << 3;
 
-    CODEC->reg60 = 0x02;
+
+#if ALC_DEMO_CFG_INDEX
+     CODEC->reg60 = 0x02;
+#endif
 
     //滤波器设置
     inner_codec_hp_filter_config(INNER_CODEC_GATE_ENABLE, INNER_CODEC_HIGHPASS_CUT_OFF_20HZ);
@@ -805,10 +805,6 @@ int icodec_init(cm_codec_hw_info_t * codec_hw_info)
                             0,
                             0,
                             codec_adc_df[codec_hw_info->input_iis.iis_data_format]);
-    // mprintf("codec init ok.............\r\n");
-
-
-    // print_codec_reg();
 }
 
 
@@ -960,6 +956,6 @@ void scu_iis_codec_ad2da_loop(uint8_t en) //1为AD DA  0为改回去
     SCU->IIS_DATA_SEL_CFG = reg_data;
 	scu_lock_clk_config();
     scu_lock_system_config();
-    mprintf("HEMY-TEST:%s   %d\n", __func__, __LINE__);
+    //mprintf("HEMY-TEST:%s   %d\n", __func__, __LINE__);
 }
 /***************** (C) COPYRIGHT Chipintelli Technology Co., Ltd. *****END OF FILE****/

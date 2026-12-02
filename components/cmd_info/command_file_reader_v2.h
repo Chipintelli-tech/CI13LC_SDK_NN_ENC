@@ -1,4 +1,4 @@
-﻿#ifndef __COMMAND_FILE_READER_V2_H__
+#ifndef __COMMAND_FILE_READER_V2_H__
 #define __COMMAND_FILE_READER_V2_H__
 
 #include <stdint.h>
@@ -72,7 +72,7 @@ typedef struct voice_info_st
  * @param start_addr_in_flash Start address of command file in flash.
  * @return uint32_t 0:sucessful, others:error number.
  */
-extern uint32_t cmd_file_reader_init(uint32_t start_addr_in_flash);
+extern _XIF_ uint32_t cmd_file_reader_init(uint32_t start_addr_in_flash);
 
 
 /**
@@ -80,7 +80,7 @@ extern uint32_t cmd_file_reader_init(uint32_t start_addr_in_flash);
  * 
  * @return uint32_t Number of model in cmd file.
  */
-extern uint32_t cmd_file_get_model_number();
+extern _XIF_ uint32_t cmd_file_get_model_number();
 
 /**
  * @brief Change current model group.
@@ -99,14 +99,14 @@ extern uint32_t cmd_file_change_model(uint32_t model_index);
  * @param p_voice_group_id A pointer to a uint32_t variable used to receive voice group id.
  * @return uint32_t 0:sucessful, others:error number.
  */
-extern uint32_t cmd_file_get_cur_model_id(uint32_t *p_dnn_id, uint32_t *p_asr_id);
+extern _XIF_ uint32_t cmd_file_get_cur_model_id(uint32_t *p_dnn_id, uint32_t *p_asr_id);
 
 /**
  * @brief Get number of commands in current model.
  * 
  * @return uint32_t number of commands.
  */
-extern uint32_t cmd_file_get_command_number();
+extern _XIF_ uint32_t cmd_file_get_command_number();
 
 /**
  * @brief Reads commands table to the specifiled buffer.
@@ -115,14 +115,14 @@ extern uint32_t cmd_file_get_command_number();
  * 						Buffer size is larger or equal to commands number times sizeof(command_info_t).
  * @return uint32_t 0:sucessful, others:error number.
  */
-extern uint32_t cmd_file_read_command_table(void* table_buffer);
+extern _XIF_ uint32_t cmd_file_read_command_table(void* table_buffer);
 
 /**
  * @brief Get number of special words.
  * 
  * @return uint32_t number of special words.
  */
-extern uint32_t cmd_file_get_special_word_number();
+extern _XIF_ uint32_t cmd_file_get_special_word_number();
 
 /**
  * @brief Reads special words table to the specifiled buffer.
@@ -131,7 +131,7 @@ extern uint32_t cmd_file_get_special_word_number();
  * 						Buffer size is larger or equal to special words number times sizeof(special_wait_count_t).
  * @return uint32_t 0:sucessful, others:error number.
  */
-extern uint32_t cmd_file_read_special_word_table(void* table_buffer);
+extern _XIF_ uint32_t cmd_file_read_special_word_table(void* table_buffer);
 
 /**
  * @brief Read string index table to the specifiled buffer.
@@ -140,7 +140,7 @@ extern uint32_t cmd_file_read_special_word_table(void* table_buffer);
  * 						Buffer size is larger or eaqual to commands number times sizeof(command_string_index_t).
  * @return uint32_t 0:sucessful, others:error number.
  */
-extern uint32_t cmd_file_read_string_index_table(void* table_buffer);
+extern _XIF_ uint32_t cmd_file_read_string_index_table(void* table_buffer);
 
 /**
  * @brief Get size of string table.
@@ -156,14 +156,14 @@ extern uint32_t cmd_file_get_string_table_size();
  * 						Buffer size is larger or eaqual to string table size.
  * @return uint32_t 0:sucessful, others:error number.
  */
-extern uint32_t cmd_file_read_string_table(void* table_buffer);
+extern _XIF_ uint32_t cmd_file_read_string_table(void* table_buffer);
 
 /**
  * @brief Get number of voice.
  * 
  * @return uint32_t Number of voice.
  */
-extern uint32_t cmd_file_get_voice_number();
+extern _XIF_ uint32_t cmd_file_get_voice_number();
 
 /**
  * @brief Read voice table to the specifiled buffer.
@@ -172,22 +172,22 @@ extern uint32_t cmd_file_get_voice_number();
  * 						Buffer size is larger or equal to voice number times sizeof(voice_info_t).
  * @return uint32_t 0:sucessful, others:error number.
  */
-extern uint32_t cmd_file_read_voice_table(void* table_buffer);
+extern _XIF_ uint32_t cmd_file_read_voice_table(void* table_buffer);
 
 /**
  * @brief Get id of model group, that prun of asr is the max.
  * 
  * @return id of model group.
  */
-extern uint32_t cmd_file_get_max_model_group_id();
+extern _XIF_ uint32_t cmd_file_get_max_model_group_id();
 
-extern uint32_t cmd_file_change_cur_model_group(uint8_t model_group_id);
+extern _XIF_ uint32_t cmd_file_change_cur_model_group(uint8_t model_group_id);
 
-extern uint32_t cmd_file_get_max_command_number();
+extern _XIF_ uint32_t cmd_file_get_max_command_number();
 
-extern uint32_t cmd_file_get_max_special_word_number();
+extern _XIF_ uint32_t cmd_file_get_max_special_word_number();
 
-extern uint32_t cmd_file_get_max_cmd_string_table_size();
+extern _XIF_ uint32_t cmd_file_get_max_cmd_string_table_size();
 
 #ifdef __cplusplus
 }

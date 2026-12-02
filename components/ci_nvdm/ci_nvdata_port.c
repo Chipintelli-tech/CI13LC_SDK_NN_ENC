@@ -85,14 +85,14 @@ void cinv_port_free(void *pdata)
  */
 void cinv_port_flash_read(uint32_t address, uint8_t *buffer, uint32_t length)
 {
-    vTaskSuspendAll();
+    //vTaskSuspendAll();
     // flash_read(QSPI0, (uint32_t)buffer, address, length);
     // cinv_log_debug("cinv_port_flash_read: address = 0x%x, buffer = 0x%x, length = %d\n", address, (uint32_t)buffer, length);
     // post_read_flash((char*)buffer, address, length);
-    flash_config_to_normal();
+    //flash_config_to_normal();
     memcpy(buffer, (uint8_t*)FLASH_CPU_READ_BASE_ADDR + address, length);
-    flash_config_to_xip();
-    xTaskResumeAll();
+    //flash_config_to_xip();
+    //xTaskResumeAll();
 }
 
 

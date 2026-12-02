@@ -42,7 +42,7 @@ SHARE_SRAM_SIZE            = 0x200;
 SRAM_START_ADDR            = 0x1ff51000;
 SRAM_END_ADDR              = SRAM_HOST_END_ADDR;
 SRAM_SIZE                  = (SRAM_END_ADDR - SRAM_START_ADDR);
-SYS_HEAP_SIZE              = (1024*170);
+SYS_HEAP_SIZE              = (1024*168);
 
 /* ASSERT((SRAM_END_ADDR - SRAM_START_ADDR) == (ROM_SIZE + FHEAP_SIZE + ASR_USED_SIZE + RAM_SIZE), "RAM config error!"); */
 

@@ -1,32 +1,32 @@
 /********************************************************************
- *                                                                  *
- * THIS FILE IS PART OF THE OggVorbis SOFTWARE CODEC SOURCE CODE.   *
- * USE, DISTRIBUTION AND REPRODUCTION OF THIS LIBRARY SOURCE IS     *
- * GOVERNED BY A BSD-STYLE SOURCE LICENSE INCLUDED WITH THIS SOURCE *
- * IN 'COPYING'. PLEASE READ THESE TERMS BEFORE DISTRIBUTING.       *
- *                                                                  *
- * THE OggVorbis SOURCE CODE IS (C) COPYRIGHT 1994-2001             *
- * by the XIPHOPHORUS Company http://www.xiph.org/                  *
- *                                                                  *
- ********************************************************************
+*                                                                  *
+* THIS FILE IS PART OF THE OggVorbis SOFTWARE CODEC SOURCE CODE.   *
+* USE, DISTRIBUTION AND REPRODUCTION OF THIS LIBRARY SOURCE IS     *
+* GOVERNED BY A BSD-STYLE SOURCE LICENSE INCLUDED WITH THIS SOURCE *
+* IN 'COPYING'. PLEASE READ THESE TERMS BEFORE DISTRIBUTING.       *
+*                                                                  *
+* THE OggVorbis SOURCE CODE IS (C) COPYRIGHT 1994-2001             *
+* by the XIPHOPHORUS Company http://www.xiph.org/                  *
+*                                                                  *
+********************************************************************
 
- function: *unnormalized* fft transform
- last mod: $Id: smallft.c,v 1.19 2003/10/08 05:12:37 jm Exp $
+function: *unnormalized* fft transform
+last mod: $Id: smallft.c,v 1.19 2003/10/08 05:12:37 jm Exp $
 
- ********************************************************************/
+********************************************************************/
 
 /* FFT implementation from OggSquish, minus cosine transforms,
- * minus all but radix 2/4 case.  In Vorbis we only need this
- * cut-down version.
- *
- * To do more than just power-of-two sized vectors, see the full
- * version I wrote for NetLib.
- *
- * Note that the packing is a little strange; rather than the FFT r/i
- * packing following R_0, I_n, R_1, I_1, R_2, I_2 ... R_n-1, I_n-1,
- * it follows R_0, R_1, I_1, R_2, I_2 ... R_n-1, I_n-1, I_n like the
- * FORTRAN version
- */
+* minus all but radix 2/4 case.  In Vorbis we only need this
+* cut-down version.
+*
+* To do more than just power-of-two sized vectors, see the full
+* version I wrote for NetLib.
+*
+* Note that the packing is a little strange; rather than the FFT r/i
+* packing following R_0, I_n, R_1, I_1, R_2, I_2 ... R_n-1, I_n-1,
+* it follows R_0, R_1, I_1, R_2, I_2 ... R_n-1, I_n-1, I_n like the
+* FORTRAN version
+*/
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -37,7 +37,7 @@
 #include "arch.h"
 #include "os_support.h"
 
-_XIF_ static void drfti1(int n, float *wa, int *ifac){
+static void drfti1(int n, float *wa, int *ifac){
   static int ntryh[4] = { 4,2,3,5 };
   static float tpi = 6.28318530717958648f;
   float arg,argh,argld,fi;
@@ -48,14 +48,14 @@ _XIF_ static void drfti1(int n, float *wa, int *ifac){
   int nl=n;
   int nf=0;
 
- L101:
+L101:
   j++;
   if (j < 4)
     ntry=ntryh[j];
   else
     ntry+=2;
 
- L104:
+L104:
   nq=nl/ntry;
   nr=nl-ntry*nq;
   if (nr!=0) goto L101;
@@ -72,7 +72,7 @@ _XIF_ static void drfti1(int n, float *wa, int *ifac){
   }
   ifac[2] = 2;
 
- L107:
+L107:
   if(nl!=1)goto L104;
   ifac[0]=n;
   ifac[1]=nf;
@@ -107,13 +107,13 @@ _XIF_ static void drfti1(int n, float *wa, int *ifac){
   }
 }
 
-_XIF_ static void fdrffti(int n, float *wsave, int *ifac){
+static void fdrffti(int n, float *wsave, int *ifac){
 
   if (n == 1) return;
   drfti1(n, wsave+n, ifac);
 }
 
-_XIF_ static void dradf2(int ido,int l1,float *cc,float *ch,float *wa1){
+static void dradf2(int ido,int l1,float *cc,float *ch,float *wa1){
   int i,k;
   float ti2,tr2;
   int t0,t1,t2,t3,t4,t5,t6;
@@ -156,7 +156,7 @@ _XIF_ static void dradf2(int ido,int l1,float *cc,float *ch,float *wa1){
 
   if(ido%2==1)return;
 
- L105:
+L105:
   t3=(t2=(t1=ido)-1);
   t2+=t0;
   for(k=0;k<l1;k++){
@@ -168,7 +168,7 @@ _XIF_ static void dradf2(int ido,int l1,float *cc,float *ch,float *wa1){
   }
 }
 
-_XIF_ static void dradf4(int ido,int l1,float *cc,float *ch,float *wa1,
+static void dradf4(int ido,int l1,float *cc,float *ch,float *wa1,
 	    float *wa2,float *wa3){
   static float hsqt2 = .70710678118654752f;
   int i,k,t0,t1,t2,t3,t4,t5,t6;
@@ -245,7 +245,7 @@ _XIF_ static void dradf4(int ido,int l1,float *cc,float *ch,float *wa1,
   }
   if(ido&1)return;
 
- L105:
+L105:
 
   t2=(t1=t0+ido-1)+(t0<<1);
   t3=ido<<2;
@@ -270,7 +270,7 @@ _XIF_ static void dradf4(int ido,int l1,float *cc,float *ch,float *wa1,
   }
 }
 
-_XIF_ static void dradfg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
+static void dradfg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
                           float *c2,float *ch,float *ch2,float *wa){
 
   static float tpi=6.283185307179586f;
@@ -475,7 +475,7 @@ L119:
 
   goto L135;
 
- L132:
+L132:
   for(i=0;i<ido;i++){
     t1=i;
     t2=i;
@@ -486,7 +486,7 @@ L119:
     }
   }
 
- L135:
+L135:
   t1=0;
   t2=ido<<1;
   t3=0;
@@ -542,7 +542,7 @@ L119:
   }
   return;
 
- L141:
+L141:
 
   t1=-ido;
   t3=0;
@@ -572,7 +572,7 @@ L119:
   }
 }
 
-_XIF_ static void drftf1(int n,float *c,float *ch,float *wa,int *ifac){
+static void drftf1(int n,float *c,float *ch,float *wa,int *ifac){
   int i,k1,l1,l2;
   int na,kh,nf;
   int ip,iw,ido,idl1,ix2,ix3;
@@ -601,7 +601,7 @@ _XIF_ static void drftf1(int n,float *c,float *ch,float *wa,int *ifac){
       dradf4(ido,l1,c,ch,wa+iw-1,wa+ix2-1,wa+ix3-1);
     goto L110;
 
- L102:
+L102:
     if(ip!=2)goto L104;
     if(na!=0)goto L103;
 
@@ -633,7 +633,7 @@ _XIF_ static void drftf1(int n,float *c,float *ch,float *wa,int *ifac){
   for(i=0;i<n;i++)c[i]=ch[i];
 }
 
-_XIF_ static void dradb2(int ido,int l1,float *cc,float *ch,float *wa1){
+static void dradb2(int ido,int l1,float *cc,float *ch,float *wa1){
   int i,k,t0,t1,t2,t3,t4,t5,t6;
   float ti2,tr2;
 
@@ -685,7 +685,7 @@ L105:
   }
 }
 
-_XIF_ static void dradb3(int ido,int l1,float *cc,float *ch,float *wa1,
+static void dradb3(int ido,int l1,float *cc,float *ch,float *wa1,
                           float *wa2){
   static float taur = -.5f;
   static float taui = .8660254037844386f;
@@ -748,7 +748,7 @@ _XIF_ static void dradb3(int ido,int l1,float *cc,float *ch,float *wa1,
   }
 }
 
-_XIF_ static void dradb4(int ido,int l1,float *cc,float *ch,float *wa1,
+static void dradb4(int ido,int l1,float *cc,float *ch,float *wa1,
 			  float *wa2,float *wa3){
   static float sqrt2=1.414213562373095f;
   int i,k,t0,t1,t2,t3,t4,t5,t6,t7,t8;
@@ -816,7 +816,7 @@ _XIF_ static void dradb4(int ido,int l1,float *cc,float *ch,float *wa1,
 
   if(ido%2 == 1)return;
 
- L105:
+L105:
 
   t1=ido;
   t2=ido<<2;
@@ -839,7 +839,7 @@ _XIF_ static void dradb4(int ido,int l1,float *cc,float *ch,float *wa1,
   }
 }
 
-_XIF_ static void dradbg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
+static void dradbg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
             float *c2,float *ch,float *ch2,float *wa){
   static float tpi=6.283185307179586f;
   int idij,ipph,i,j,k,l,ik,is,t0,t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,
@@ -874,7 +874,7 @@ _XIF_ static void dradbg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
   }
   goto L106;
 
- L103:
+L103:
   t1=0;
   for(i=0;i<ido;i++){
     t2=t1;
@@ -887,7 +887,7 @@ _XIF_ static void dradbg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
     t1++;
   }
 
- L106:
+L106:
   t1=0;
   t2=ipp2*t0;
   t7=(t5=ido<<1);
@@ -943,7 +943,7 @@ _XIF_ static void dradbg(int ido,int ip,int l1,int idl1,float *cc,float *c1,
   }
   goto L116;
 
- L112:
+L112:
   t1=0;
   t2=ipp2*t0;
   t7=0;
@@ -1072,7 +1072,7 @@ L116:
   }
   goto L132;
 
- L128:
+L128:
   t1=0;
   t2=ipp2*t0;
   for(j=1;j<ipph;j++){
@@ -1132,7 +1132,7 @@ L132:
   }
   return;
 
- L139:
+L139:
   is= -ido-1;
   t1=0;
   for(j=1;j<ip;j++){
@@ -1153,7 +1153,7 @@ L132:
   }
 }
 
-_XIF_ static void drftb1(int n, float *c, float *ch, float *wa, int *ifac){
+static void drftb1(int n, float *c, float *ch, float *wa, int *ifac){
   int i,k1,l1,l2;
   int na;
   int nf,ip,iw,ix2,ix3,ido,idl1;
@@ -1231,17 +1231,17 @@ _XIF_ static void drftb1(int n, float *c, float *ch, float *wa, int *ifac){
   for(i=0;i<n;i++)c[i]=ch[i];
 }
 
-_XIF_ void spx_drft_forward(struct drft_lookup *l,float *data){
+void spx_drft_forward(struct drft_lookup *l,float *data){
   if(l->n==1)return;
   drftf1(l->n,data,l->trigcache,l->trigcache+l->n,l->splitcache);
 }
 
-_XIF_ void spx_drft_backward(struct drft_lookup *l,float *data){
+void spx_drft_backward(struct drft_lookup *l,float *data){
   if (l->n==1)return;
   drftb1(l->n,data,l->trigcache,l->trigcache+l->n,l->splitcache);
 }
 
-_XIF_ void spx_drft_init(struct drft_lookup *l,int n)
+void spx_drft_init(struct drft_lookup *l,int n)
 {
   l->n=n;
   l->trigcache=(float*)speex_alloc(3*n*sizeof(*l->trigcache));
@@ -1249,7 +1249,7 @@ _XIF_ void spx_drft_init(struct drft_lookup *l,int n)
   fdrffti(n, l->trigcache, l->splitcache);
 }
 
-_XIF_ void spx_drft_clear(struct drft_lookup *l)
+void spx_drft_clear(struct drft_lookup *l)
 {
   if(l)
   {

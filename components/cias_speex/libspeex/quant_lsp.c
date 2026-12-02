@@ -68,8 +68,9 @@
 
 #endif
 
+#pragma GCC optimize("O2")   // 编码LSP量化热路径，多次码本搜索
 #ifndef DISABLE_ENCODER
-_XIF_ static void compute_quant_weights(spx_lsp_t *qlsp, spx_word16_t *quant_weight, int order)
+static void compute_quant_weights(spx_lsp_t *qlsp, spx_word16_t *quant_weight, int order)
 {
    int i;
    spx_word16_t tmp1, tmp2;
@@ -96,7 +97,7 @@ _XIF_ static void compute_quant_weights(spx_lsp_t *qlsp, spx_word16_t *quant_wei
 
 /* Note: x is modified*/
 #ifndef OVERRIDE_LSP_QUANT
-_XIF_ static int lsp_quant(spx_word16_t *x, const signed char *cdbk, int nbVec, int nbDim)
+static int lsp_quant(spx_word16_t *x, const signed char *cdbk, int nbVec, int nbDim)
 {
    int i,j;
    spx_word32_t dist;
@@ -128,7 +129,7 @@ _XIF_ static int lsp_quant(spx_word16_t *x, const signed char *cdbk, int nbVec, 
 
 /* Note: x is modified*/
 #ifndef OVERRIDE_LSP_WEIGHT_QUANT
-_XIF_ static int lsp_weight_quant(spx_word16_t *x, spx_word16_t *weight, const signed char *cdbk, int nbVec, int nbDim)
+static int lsp_weight_quant(spx_word16_t *x, spx_word16_t *weight, const signed char *cdbk, int nbVec, int nbDim)
 {
    int i,j;
    spx_word32_t dist;
@@ -157,7 +158,7 @@ _XIF_ static int lsp_weight_quant(spx_word16_t *x, spx_word16_t *weight, const s
 }
 #endif
 
-_XIF_ void lsp_quant_nb(spx_lsp_t *lsp, spx_lsp_t *qlsp, int order, SpeexBits *bits)
+void lsp_quant_nb(spx_lsp_t *lsp, spx_lsp_t *qlsp, int order, SpeexBits *bits)
 {
    int i;
    int id;
@@ -210,6 +211,7 @@ _XIF_ void lsp_quant_nb(spx_lsp_t *lsp, spx_lsp_t *qlsp, int order, SpeexBits *b
    for (i=0;i<order;i++)
       qlsp[i]=lsp[i]-qlsp[i];
 }
+#pragma GCC optimize("O0")   // 恢复默认优化级别，避免影响后续解码函数
 #endif /* DISABLE_ENCODER */
 
 #ifndef DISABLE_DECODER
@@ -243,7 +245,8 @@ _XIF_ void lsp_unquant_nb(spx_lsp_t *lsp, int order, SpeexBits *bits)
 #endif /* DISABLE_DECODER */
 
 #ifndef DISABLE_ENCODER
-_XIF_ void lsp_quant_lbr(spx_lsp_t *lsp, spx_lsp_t *qlsp, int order, SpeexBits *bits)
+#pragma GCC optimize("O2")   // 编码LSP量化热路径（lbr/high），多次码本搜索
+void lsp_quant_lbr(spx_lsp_t *lsp, spx_lsp_t *qlsp, int order, SpeexBits *bits)
 {
    int i;
    int id;
@@ -313,7 +316,7 @@ extern const signed char high_lsp_cdbk[];
 extern const signed char high_lsp_cdbk2[];
 
 #ifndef DISABLE_ENCODER
-_XIF_ void lsp_quant_high(spx_lsp_t *lsp, spx_lsp_t *qlsp, int order, SpeexBits *bits)
+void lsp_quant_high(spx_lsp_t *lsp, spx_lsp_t *qlsp, int order, SpeexBits *bits)
 {
    int i;
    int id;
@@ -381,6 +384,7 @@ _XIF_ void lsp_unquant_high(spx_lsp_t *lsp, int order, SpeexBits *bits)
       lsp[i] += LSP_DIV_512(high_lsp_cdbk2[id*order+i]);
 }
 #endif /* DISABLE_DECODER */
+#pragma GCC optimize("O0")   // 恢复默认优化级别
 
 #endif /* DISABLE_WIDEBAND */
 

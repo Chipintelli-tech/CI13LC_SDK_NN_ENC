@@ -4,7 +4,7 @@
 #define __CI_H0XGS01J_V10_H__
 
 
-#define BD_SURPPORT_CHIP_NAME       13160/13161/13162       // 指定支持的芯片型号CI1316P系列
+#define BD_SURPPORT_CHIP_NAME       13160P/13161P/13162P    // 指定支持的芯片型号CI1316P系列
 
 #define INNER_AUDIO_PA              1                       // 是否内置功放，0： 不是内置功放，1： 是内置功放 
 

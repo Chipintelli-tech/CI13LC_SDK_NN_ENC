@@ -21,10 +21,10 @@ source-file: $(SDK_PATH)/components/freertos/portable/MemMang/heap_4.c
 
 source-file: $(SDK_PATH)/components/log/ci_log.c
 
-source-file: $(SDK_PATH)/components/assist/cli/FreeRTOS_CLI.c
-source-file: $(SDK_PATH)/components/assist/cli/UARTCommandConsole.c
-source-file: $(SDK_PATH)/components/assist/cli/port/serial.c
-source-file: $(SDK_PATH)/components/assist/cli/port/Sample_CLI_commands.c
+//source-file: $(SDK_PATH)/components/assist/cli/FreeRTOS_CLI.c
+//source-file: $(SDK_PATH)/components/assist/cli/UARTCommandConsole.c
+//source-file: $(SDK_PATH)/components/assist/cli/port/serial.c
+//source-file: $(SDK_PATH)/components/assist/cli/port/Sample_CLI_commands.c
 
 source-file: $(SDK_PATH)/components/flash_control/flash_control_src/ci_flash_data_info.c
 
@@ -44,9 +44,9 @@ source-file: $(SDK_PATH)/components/cmd_info/command_info.c
 source-file: $(SDK_PATH)/components/cmd_info/prompt_player.c
 
 
-source-file: $(SDK_PATH)/components/asr/asr_malloc_port.c
-source-file: $(SDK_PATH)/components/asr/asr_process_callback_decoder.c
-source-file: $(SDK_PATH)/components/asr/asr_process_callback.c
+//source-file: $(SDK_PATH)/components/asr/asr_malloc_port.c
+//source-file: $(SDK_PATH)/components/asr/asr_process_callback_decoder.c
+//source-file: $(SDK_PATH)/components/asr/asr_process_callback.c
 source-file: $(SDK_PATH)/components/codec_manager/codec_manager.c
 //source-file: $(SDK_PATH)/components/fft/ci_audio_wrapfft.c
 //source-file: $(SDK_PATH)/components/fft/ci_fft.c
@@ -59,8 +59,8 @@ source-file: $(SDK_PATH)/components/msg_com/voice_module_uart_protocol_g1.c
 source-file: $(SDK_PATH)/components/msg_com/i2c_protocol_module.c
 source-file: $(SDK_PATH)/components/msg_com/voice_module_uart_protocol.c
 
-source-file: $(SDK_PATH)/components/led/color_light_control.c
-source-file: $(SDK_PATH)/components/led/led_light_control.c
+//source-file: $(SDK_PATH)/components/led/color_light_control.c
+//source-file: $(SDK_PATH)/components/led/led_light_control.c
 
 //source-file: $(SDK_PATH)/components/example/iic_test.c
 
@@ -100,6 +100,7 @@ source-file: $(PROJECT_PATH)/src/ci_ssp_config.c
 source-file: $(PROJECT_PATH)/src/ci_uart_audio_data_handle.c
 source-file: $(PROJECT_PATH)/src/ci_uart_eq_param.c
 source-file: $(PROJECT_PATH)/src/ci_flash_record_play_handle.c
+source-file: $(PROJECT_PATH)/src/iis0_audio_in_sample.c
 
 //speex
 //source-file: $(SDK_PATH)/components/cias_speex/src/framing.c                      
@@ -174,7 +175,7 @@ include-path: $(SDK_PATH)/components/asr/vad_fe/vad_fe_inc
 include-path: $(SDK_PATH)/components/asr/dnn
 include-path: $(SDK_PATH)/components/asr/dnn/dnn_inc
 include-path: $(SDK_PATH)/components/asr/cinn/cinn_inc
-include-path: $(SDK_PATH)/components/asr/npu/npu_inc
+include-path: $(SDK_PATH)/components/npu/npu_inc
 include-path: $(SDK_PATH)/components/asr/nn_and_flash
 include-path: $(SDK_PATH)/components/asr/nn_and_flash/nn_and_flash_inc
 include-path: $(SDK_PATH)/components/asr/cinn/cinn_v2
@@ -211,12 +212,13 @@ include-path: $(PROJECT_PATH)/src
 include-path: $(SDK_PATH)/utils
 
 include-path: $(SDK_PATH)/components/alg
-include-path: $(SDK_PATH)/components/alg/ai_denoise_rtc
+include-path: $(SDK_PATH)/components/alg/ci_nn_denoise
+include-path: $(SDK_PATH)/components/alg/nn_denoise
 include-path: $(SDK_PATH)/components/alg/alc_auto_switch
 include-path: $(SDK_PATH)/components/alg/basic_alg
 include-path: $(SDK_PATH)/components/alg/aec
 include-path: $(SDK_PATH)/components/alg/drc
 include-path: $(SDK_PATH)/components/alg/eq
 include-path: $(SDK_PATH)/components/alg/agc
-
+include-path: $(SDK_PATH)/components/dnn/dnn_cbb
 

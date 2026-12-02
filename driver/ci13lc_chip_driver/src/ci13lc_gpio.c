@@ -42,7 +42,7 @@ typedef struct
  * @param base :PA PB PC
  * @param pins :pin_0,pin_1...pin_7,pin_all;中的一个或多个
  */
-void gpio_set_output_mode(gpio_base_t base,gpio_pin_t pins)
+_XIF_ void gpio_set_output_mode(gpio_base_t base,gpio_pin_t pins)
 {
     gpio_register_t* gpio = (gpio_register_t*)base;
     gpio->gpio_dir |= pins;
@@ -54,7 +54,7 @@ void gpio_set_output_mode(gpio_base_t base,gpio_pin_t pins)
  * @param base :PA PB PC
  * @param pins :pin_0,pin_1...pin_7,pin_all;中的一个或多个
  */
-void gpio_set_input_mode(gpio_base_t base,gpio_pin_t pins)
+_XIF_ void gpio_set_input_mode(gpio_base_t base,gpio_pin_t pins)
 {
     gpio_register_t* gpio = (gpio_register_t*)base;
     gpio->gpio_dir &= ~pins;
@@ -184,7 +184,7 @@ void gpio_set_output_low_level(gpio_base_t base,gpio_pin_t pins)
  *
  * @return uint8_t :pin(0-7)对应value的bit(0-7) 高电平对应bit为1 低电平对应bit为0
  */
-uint8_t gpio_get_input_level(gpio_base_t base,gpio_pin_t pins)
+_XIF_ uint8_t gpio_get_input_level(gpio_base_t base,gpio_pin_t pins)
 {
     gpio_register_t* gpio = (gpio_register_t*)base;
     uint8_t value;
@@ -261,7 +261,7 @@ void gpio_clear_irq_single(gpio_base_t base,gpio_pin_t pins)
  * @param pins :pin_0,pin_1...pin_7;中的一个
  * @param level :1:输出高电平   0:输出低电平
  */
-void gpio_set_output_level_single(gpio_base_t base,gpio_pin_t pins,uint8_t level)
+_XIF_ void gpio_set_output_level_single(gpio_base_t base,gpio_pin_t pins,uint8_t level)
 {
     gpio_register_t* gpio = (gpio_register_t*)base;
     gpio->gpio_data[pins] = (level?0xFF:0x0);

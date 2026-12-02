@@ -66,6 +66,7 @@ typedef struct
     float *fft_buf_tmp;
     riscv_rfft_fast_instance_f32 S;
     ci_ahs_s* ahs_st;
+    float noise_log_energy;
 } ci_wrapfft_audio;
 
 #ifdef __cplusplus

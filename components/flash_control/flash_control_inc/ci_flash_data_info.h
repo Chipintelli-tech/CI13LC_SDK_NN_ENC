@@ -138,7 +138,7 @@ extern int32_t get_fw_version(product_version_t *product_version);
 
 extern uint32_t get_userfile_addr(uint16_t file_id, uint32_t *p_file_addr, uint32_t *p_file_size);
 
-extern partition_table_t * get_partition_table(void);
+extern _XIF_ partition_table_t * get_partition_table(void);
 
 extern uint32_t cached_flash_reader_init(uint32_t start_addr_in_flash);
 

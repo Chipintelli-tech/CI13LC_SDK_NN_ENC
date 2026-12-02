@@ -233,11 +233,10 @@ int32_t spic_read_by_cpu(uint32_t spic_base,spic_base_config_p spic_base_config,
     spic_register_p spic = (spic_register_p)spic_base;
     spic_config_t config = {0};
     memcpy(&config,spic_base_config,sizeof(spic_base_config_t));
-    config.gm_data_size = (read_len/4)*4;
+    config.gm_data_size = (read_len+3) & (~3);
     if(read_len <= 8)
 	{
     	config.gm_data_store_md = 1;
-    	config.gm_data_size = ((read_len/4)+1)*4;
 	}
     config.gm_read_en = 1;
     spic->state_reg |= STATE_REG_GM_DONE_INT;
@@ -256,10 +255,10 @@ int32_t spic_read_by_cpu(uint32_t spic_base,spic_base_config_p spic_base_config,
     {
     	data_reg[0] =  spic->rw_data0_cfg;
 		data_reg[1] = spic->rw_data1_cfg;
-		spic->rw_data0_cfg = 0xFFFFFFFF;
-		spic->rw_data1_cfg = 0xFFFFFFFF;
-		data_reg[0] = ((data_reg[0]&0xFF)<< 24)|((data_reg[0]&0xFF00)<<8)|((data_reg[0]&0xFF0000)>>8)|((data_reg[0]&0xFF000000)>>24);
-		data_reg[1] = ((data_reg[1]&0xFF)<< 24)|((data_reg[1]&0xFF00)<<8)|((data_reg[1]&0xFF0000)>>8)|((data_reg[1]&0xFF000000)>>24);
+		// spic->rw_data0_cfg = 0xFFFFFFFF;
+		// spic->rw_data1_cfg = 0xFFFFFFFF;
+		// data_reg[0] = ((data_reg[0]&0xFF)<< 24)|((data_reg[0]&0xFF00)<<8)|((data_reg[0]&0xFF0000)>>8)|((data_reg[0]&0xFF000000)>>24);
+		// data_reg[1] = ((data_reg[1]&0xFF)<< 24)|((data_reg[1]&0xFF00)<<8)|((data_reg[1]&0xFF0000)>>8)|((data_reg[1]&0xFF000000)>>24);
 		memcpy(read_data,data_reg,read_len);
     }
     if(spic_wait_idle(spic_base))

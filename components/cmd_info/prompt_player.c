@@ -82,9 +82,9 @@ bool get_mute_voice_in_state( void )
     return prompt_player.mute_voice_in_flag;
 }
 
-static void combination_callback(int32_t play_cb_state);
+_XIF_ static void combination_callback(int32_t play_cb_state);
 
-static void pop_from_play_queue()
+_XIF_ static void pop_from_play_queue()
 {
     voice_play_info_t voice_play_info;
     BaseType_t rst = xQueueReceive(prompt_player.play_queue, &voice_play_info, 0);
@@ -98,7 +98,7 @@ static void pop_from_play_queue()
     }
 }
 
-static void clean_play_queue()
+_XIF_ static void clean_play_queue()
 {
     voice_play_info_t voice_play_info;
     while (pdTRUE == xQueueReceive(prompt_player.play_queue, &voice_play_info, 0))
@@ -262,7 +262,7 @@ _XIF_ void  resume_asr(void)
     #endif
 }
 
-static void combination_callback(int32_t play_cb_state)
+_XIF_ static void combination_callback(int32_t play_cb_state)
 {
     voice_play_info_t voice_play_info;
     
@@ -330,7 +330,7 @@ static void combination_callback(int32_t play_cb_state)
 }
 
 
-static uint32_t voice_play_info_add_to_queue(voice_play_info_t *p_voice_play_info)
+_XIF_ static uint32_t voice_play_info_add_to_queue(voice_play_info_t *p_voice_play_info)
 {
     if (errQUEUE_FULL == xQueueSend(prompt_player.play_queue,p_voice_play_info, 0))
     {
@@ -340,7 +340,7 @@ static uint32_t voice_play_info_add_to_queue(voice_play_info_t *p_voice_play_inf
     return 0;
 }
 
-void prompt_player_enable(FunctionalState state)
+_XIF_ void prompt_player_enable(FunctionalState state)
 {
 #if PROMPT_CLOSE_EN
     prompt_player.enabled_flag = state;

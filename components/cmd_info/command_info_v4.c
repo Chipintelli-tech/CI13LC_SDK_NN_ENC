@@ -547,7 +547,7 @@ int32_t cmd_info_get_voice_index(uint16_t start_index, uint16_t end_index, uint8
         }
         else
         {
-            mprintf("too many combination voice\n");
+            ci_logwarn(LOG_CMD_INFO, "too many combine voice files\n");
         }
     }
     cmd_info_free(p_voice_info_table);

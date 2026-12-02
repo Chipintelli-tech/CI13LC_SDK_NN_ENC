@@ -11,7 +11,7 @@
 #ifndef _CI13LC_IWDG_H_
 #define _CI13LC_IWDG_H_
 
-#include "ci_system.h"
+#include "ci13lc.h"
 
 /**
  * @ingroup ci13lc_chip_driver
@@ -69,6 +69,8 @@ void iwdg_open(iwdg_base_t base);
 void iwdg_close(iwdg_base_t base);
 void iwdg_feed(iwdg_base_t base);
 void iwdg_irqhander(void);
+void iwdg_config_reset(iwdg_base_t base);
+
 
 #ifdef __cplusplus
 }

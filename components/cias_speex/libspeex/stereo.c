@@ -106,7 +106,7 @@ _XIF_ void speex_stereo_state_destroy(SpeexStereoState *stereo)
 
 #ifndef DISABLE_ENCODER
 #ifndef DISABLE_FLOAT_API
-_XIF_ void speex_encode_stereo(float *data, int frame_size, SpeexBits *bits)
+void speex_encode_stereo(float *data, int frame_size, SpeexBits *bits)
 {
    int i, tmp;
    float e_left=0, e_right=0, e_tot=0;
@@ -225,7 +225,7 @@ void speex_encode_stereo_int(spx_int16_t *data, int frame_size, SpeexBits *bits)
 
 
 #ifndef DISABLE_FLOAT_API
-_XIF_ void speex_decode_stereo(float *data, int frame_size, SpeexStereoState *_stereo)
+void speex_decode_stereo(float *data, int frame_size, SpeexStereoState *_stereo)
 {
    int i;
    spx_word32_t balance;
@@ -278,7 +278,7 @@ _XIF_ void speex_decode_stereo_int(spx_int16_t *data, int frame_size, SpeexStere
    }
 }
 
-_XIF_ int speex_std_stereo_request_handler(SpeexBits *bits, void *state, void *data)
+int speex_std_stereo_request_handler(SpeexBits *bits, void *state, void *data)
 {
    RealSpeexStereoState *stereo;
    spx_word16_t sign=1, dexp;

@@ -27,7 +27,6 @@
 #include "romlib_api.h"
 #include "ci_log.h"
 #include "status_share.h"
-#include "asr_api.h"
 #include "alg_preprocess.h"
 #include "ci_iwdg.h"
 #include "../../system/port_api.h"
@@ -182,9 +181,6 @@ _XIF_ static void welcome(void)
 _XIF_ static void task_init(void *p_arg)
 {
     ciss_init();//bnpu的ciss_init需要在mailboxboot_sync之后调用
-    ciss_set(CI_SS_DECODER_MIN_ACTIVE,DECODER_MIN_ACTIVE);
-    float beam = DECODER_BEAM;
-    ciss_set(CI_SS_DECODER_BEAM,*(uint32_t*)&beam);
 
     cm_init();
     npu_init();  //复位NPU
@@ -195,27 +191,10 @@ _XIF_ static void task_init(void *p_arg)
     extern audio_capture_t audio_capture;
     set_ssp_registe(&audio_capture, (ci_ssp_st*)&ci_ssp, sizeof(ci_ssp)/sizeof(ci_ssp_st));
 
-    #if 1
     flash_ctl_init();
     ci_flash_data_info_init(DEFAULT_MODEL_GROUP_ID);
-#if !NO_ASR_FLOW
-    ciss_set(CI_SS_DECODER_WAIT_NPU_CLEAR,false);
-    ciss_set(CI_SS_NPU_WAIT_DECODER_CLEAR,false);
-
-    uint32_t lg_model_addr;
-    uint32_t lg_model_size;
-    uint32_t ac_model_addr;
-    uint32_t ac_model_size;
-    get_current_model_addr(&ac_model_addr, &ac_model_size, &lg_model_addr, &lg_model_size);
-
-    ciss_set(CI_SS_AC_MODEL_ADDR,ac_model_addr);
-    ciss_set(CI_SS_AC_MODEL_SIZE,ac_model_size);
-    mprintf("lg_model_addr = %x\n",lg_model_addr);
-    extern void serial_flow_decoder_init(uint32_t lg_model_addr);
-    serial_flow_decoder_init(lg_model_addr); 
-#endif
     ci_ssp_init();
-     #if AUDIO_PLAYER_ENABLE
+    #if AUDIO_PLAYER_ENABLE
     /* 播放器任务 */
     smp_init();//audio_play_init();    //2KB内存
     #endif
@@ -224,69 +203,63 @@ _XIF_ static void task_init(void *p_arg)
     get_denoise_model_addr();
     //同步语音输入的开始时序
     ciss_set(CI_SS_ASR_SYS_STATE,CI_SS_ASR_SYS_STARTED_UP);
-    xTaskCreate(audio_in_manage_inner_task_rtc,"audio_in_manage_inner_task_rtc", 400, NULL, 4, NULL);
-    xTaskCreate(voice_recode_task,"voice_recode_task", 400, NULL, 4, NULL);	//播放缓冲任务
+    xTaskCreate(audio_in_manage_inner_task_rtc,"audio_in_manage_inner_task_rtc", 525, NULL, 4, NULL);
+    xTaskCreate(voice_recode_task,"voice_recode_task", 250, NULL, 4, NULL);	//播放缓冲任务
     #if USE_FLASH_RECORD_PLAY_ENABLE
     rtc_record_task_init();
     #endif
-    #if USE_UART_SEND_SPEEX_ENABLE || USE_UART_RCV_PLAY_SPEEX_ENABLE
+     #if USE_UART_SEND_SPEEX_ENABLE || USE_UART_RCV_PLAY_SPEEX_ENABLE
     if(!audio_speex_task_init())
     {
         mprintf("audio_speex_task_init error....\r\n");
     }
     #endif
     #endif
-    #if 0
-    /* 语音输入任务 */
-    //打印中间结果
-    extern int ctr_asr_detail_result(int p);
-    ctr_asr_detail_result(0);
-    extern void audio_in_preprocess_mode_task(void* p);
-    xTaskCreate(audio_in_preprocess_mode_task,"audio_in_preprocess",640,NULL,4,NULL);
-    #endif
     #if USE_EQ_MODULE
     uart_eq_param_cfg_init();
     #endif
     userapp_initial();
-    /* 用户任务 */
-   // sys_msg_task_initial();
-   // xTaskCreate(UserTaskManageProcess,"UserTaskManageProcess",480,NULL,4,NULL);
-    #else
-    extern void audio_test_task(void *p);
-    xTaskCreate(audio_test_task,"audio_test_task",640,NULL,4,NULL);
+
+    extern void rtc_msg_task(void *p);
+    xTaskCreate(rtc_msg_task,"rtc_msg_task", 460 , NULL, 4, NULL);
+
+    #if USE_IIS0_AUDIO_IN_SPEAKER_OUT
+    extern void iis0_speaker_out_task(void *p);
+    xTaskCreate(iis0_speaker_out_task,"iis0_speaker_out_task", 300, NULL, 4, NULL);
     #endif
-    // extern uint8_t g_local_play_flag ;
-    // g_local_play_flag = true;
-    // prompt_play_by_voice_id(309, default_play_done_callback, false);
+
     #if (!COMMAND_LINE_CONSOLE_EN)
     while(1) 
     {
-        UBaseType_t ArraySize = 15;
-        TaskStatus_t *StatusArray;
-        //ArraySize = uxTaskGetNumberOfTasks();
-        StatusArray = pvPortMalloc(ArraySize*sizeof(TaskStatus_t));
-        if (StatusArray && ArraySize)
+        static uint32_t count = 0;
+        iwdg_feed(IWDG);
+        if (count++ % 30 == 0)
         {
-            uint32_t ulTotalRunTime;
-            volatile UBaseType_t ArraySize2 = uxTaskGetSystemState(StatusArray, ArraySize, &ulTotalRunTime);
-            mprintf("TaskName\t\tPriority\tTaskNumber\tMinStk\t%d\n", ArraySize2);
-            for (int i = 0;i < ArraySize2;i++)
+            UBaseType_t ArraySize = 15;
+            TaskStatus_t *StatusArray;
+            StatusArray = pvPortMalloc(ArraySize * sizeof(TaskStatus_t));
+            if (StatusArray && ArraySize)
             {
-                mprintf("% -16s\t%d\t\t%d\t\t%d\r\n",
-                    StatusArray[i].pcTaskName,
-                    (int)StatusArray[i].uxCurrentPriority,
-                    (int)StatusArray[i].xTaskNumber,
-                    (int)StatusArray[i].usStackHighWaterMark
-                );
+                uint32_t ulTotalRunTime;
+                volatile UBaseType_t ArraySize2 = uxTaskGetSystemState(StatusArray, ArraySize, &ulTotalRunTime);
+                mprintf("TaskName\t\tPriority\tTaskNumber\tMinStk\t%d\n", ArraySize2);
+                for (int i = 0; i < ArraySize2; i++)
+                {
+                    mprintf("% -16s\t%d\t\t%d\t\t%d\r\n",
+                            StatusArray[i].pcTaskName,
+                            (int)StatusArray[i].uxCurrentPriority,
+                            (int)StatusArray[i].xTaskNumber,
+                            (int)StatusArray[i].usStackHighWaterMark);
+                }
+                mprintf("\n");
+                extern int get_heap_bytes_remaining_size(void);
+                mprintf("asr heap min free:%dKB\n", get_heap_bytes_remaining_size() / 1024);
+                mprintf("system heap min free:%dKB\n", xPortGetMinimumEverFreeHeapSize() / 1024);
+                mprintf("system heap free:%dKB\n", xPortGetFreeHeapSize() / 1024);
             }
-            mprintf("\n");
-            extern int get_heap_bytes_remaining_size(void);
-            mprintf("asr heap min free:%dKB\n", get_heap_bytes_remaining_size()/1024);
-            mprintf("system heap min free:%dKB\n", xPortGetMinimumEverFreeHeapSize()/1024);
-            mprintf("system heap free:%dKB\n", xPortGetFreeHeapSize()/1024);
+            vPortFree(StatusArray);
         }
-        vPortFree(StatusArray);
-        vTaskDelay(pdMS_TO_TICKS(15000));
+        vTaskDelay(pdMS_TO_TICKS(2000));
     }
     #else
     vTaskDelete(NULL);

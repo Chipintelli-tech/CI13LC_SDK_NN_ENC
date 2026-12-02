@@ -49,13 +49,13 @@
 
 #include "status_share.h"
 #include "mp3coder.h"
-
+#include "ci_alg_malloc.h"
 #define MP3_USE_MALLOC   1
 #if MP3_USE_MALLOC
-	#if 0
+	#if 1
 	#include "FreeRTOS.h"
-	#define MP3LIB_MALLOC pvPortMalloc
-	#define MP3LIB_FREE   vPortFree
+	#define MP3LIB_MALLOC mp3_buffer_malloc //pvPortMalloc
+	#define MP3LIB_FREE   mp3_buffer_free   //vPortFree
 	#else
 	#include <stdlib.h>
 	#define MP3LIB_MALLOC //malloc
@@ -118,7 +118,10 @@ _XIF_  void ClearBuffer(void *buf, int nBytes)
 _XIF_  MP3DecInfo *AllocateBuffers(void)
 {
   	MP3DecInfo *mp3DecInfo_pointer;
-
+	int mp3_malloc_size = 0;
+	mp3_malloc_size = sizeof(MP3DecInfo) + sizeof(FrameHeader) + sizeof(SideInfo) + sizeof(ScaleFactorInfo) +  sizeof(HuffmanInfo) + \
+				      sizeof(DequantInfo) + sizeof(IMDCTInfo) + sizeof(SubbandInfo);
+	mprintf("---mp3_malloc_size = %d\r\n", mp3_malloc_size);
 #if MP3_USE_MALLOC
 	FrameHeader *fh;
 	SideInfo *si;
@@ -127,22 +130,23 @@ _XIF_  MP3DecInfo *AllocateBuffers(void)
 	DequantInfo *di;
 	IMDCTInfo *mi;
 	SubbandInfo *sbi;
-
-#if 0
+#if 1
 	mp3DecInfo_pointer = (MP3DecInfo *)MP3LIB_MALLOC(sizeof(MP3DecInfo));
 	if (!mp3DecInfo_pointer)
 		return 0;
 	ClearBuffer(mp3DecInfo_pointer, sizeof(MP3DecInfo));
 
-	fh =  (FrameHeader *)     MP3LIB_MALLOC(sizeof(FrameHeader));
-	si =  (SideInfo *)        MP3LIB_MALLOC(sizeof(SideInfo));
-	sfi = (ScaleFactorInfo *) MP3LIB_MALLOC(sizeof(ScaleFactorInfo));
-	hi =  (HuffmanInfo *)     MP3LIB_MALLOC(sizeof(HuffmanInfo));
-	di =  (DequantInfo *)     MP3LIB_MALLOC(sizeof(DequantInfo));
-	mi =  (IMDCTInfo *)       MP3LIB_MALLOC(sizeof(IMDCTInfo));
-    sbi = (SubbandInfo *)     MP3LIB_MALLOC(sizeof(SubbandInfo));
+	fh =  (FrameHeader *)     mp3_buffer_malloc(sizeof(FrameHeader));
+	si =  (SideInfo *)        mp3_buffer_malloc(sizeof(SideInfo));
+	sfi = (ScaleFactorInfo *) mp3_buffer_malloc(sizeof(ScaleFactorInfo));
+	hi =  (HuffmanInfo *)     mp3_buffer_malloc(sizeof(HuffmanInfo));
+	di =  (DequantInfo *)     mp3_buffer_malloc(sizeof(DequantInfo));
+	mi =  (IMDCTInfo *)       mp3_buffer_malloc(sizeof(IMDCTInfo));
+    sbi = (SubbandInfo *)     mp3_buffer_malloc(sizeof(SubbandInfo));
+
 
 	if (!fh || !si || !sfi || !hi || !di || !mi || !sbi) {
+
 		FreeBuffers(mp3DecInfo_pointer);	/* safe to call - only frees memory that was successfully allocated */
 		return 0;
 	}

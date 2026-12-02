@@ -11,7 +11,6 @@
 #define _CI_LOG_CONFIG_H_
 
 #include "ci_system.h"
-#include "sdk_default_config.h"
 
 /* log打印等级 参考Andriod Logcat */
 #define CI_LOG_VERBOSE             (1 << 6)
@@ -48,33 +47,108 @@
 #define LOG_SDIO                    CI_LOG_INFO
 #define LOG_IIS                     CI_LOG_INFO
 #define LOG_CACHE                   CI_LOG_INFO
-#define LOG_PM                      CI_LOG_INFO
-#define LOG_IIC_DRIVER              CI_LOG_INFO
-#define LOG_QSPI_DRIVER             CI_LOG_INFO
-#define LOG_GPIO_DRIVER             CI_LOG_INFO
-#define LOG_NORMAL_SPI_DRIVER       CI_LOG_DEBUG
-#define LOG_NORMAL_SPI_SD           CI_LOG_DEBUG
 
-#define LOG_FLASH_CTL               CI_LOG_INFO
-#define LOG_WIFI_EVENT              CI_LOG_DEBUG
-#define LOG_DUERAPP                 CI_LOG_INFO
+
+#ifndef LOG_PM
+#define LOG_PM                      CI_LOG_INFO
+#endif
+
+#ifndef LOG_ASR
+#define LOG_ASR                     CI_LOG_INFO
+#endif
+
+#ifndef LOG_IIC_DRIVER
+#define LOG_IIC_DRIVER              CI_LOG_INFO
+#endif
+
+#ifndef LOG_QSPI_DRIVER             
+#define LOG_QSPI_DRIVER             CI_LOG_INFO
+#endif
+
+#ifndef LOG_GPIO_DRIVER             
+#define LOG_GPIO_DRIVER             CI_LOG_INFO
+#endif
+
+
+#ifndef LOG_FLASH_DATA              
+#define LOG_FLASH_DATA              CI_LOG_INFO
+#endif
+
+#ifndef LOG_WIFI_EVENT              
+#define LOG_WIFI_EVENT              CI_LOG_INFO
+#endif
+
+#ifndef LOG_AUDIO_PLAY              
 #define LOG_AUDIO_PLAY              CI_LOG_INFO
-#define LOG_AUDIO_GET_DATA          CI_LOG_INFO
-#define LOG_USER                    CI_LOG_DEBUG
+#endif
+
+#ifndef LOG_SYS_MONITOR             
 #define LOG_SYS_MONITOR             CI_LOG_INFO
-#define LOG_COM_UART                CI_LOG_DEBUG
+#endif
+
+#ifndef LOG_COM_UART                
+#define LOG_COM_UART                CI_LOG_INFO
+#endif
+
+#ifndef LOG_NVDATA                  
 #define LOG_NVDATA                  CI_LOG_INFO
+#endif
+
+#ifndef LOG_CMD_INFO                
 #define LOG_CMD_INFO                CI_LOG_INFO
-#define LOG_FAULT_INT               CI_LOG_VERBOSE
-#define LOG_ASR_PCM_BUF             CI_LOG_ERROR
-#define LOG_AUDIO_IN                CI_LOG_VERBOSE
-#define LOG_ASR_DECODER             CI_LOG_INFO
-#define LOG_MIDEA                   CI_LOG_DEBUG
+#endif
+
+#ifndef LOG_FAULT_INT               
+#define LOG_FAULT_INT               CI_LOG_INFO
+#endif
+
+#ifndef LOG_ASR_PCM_BUF             
+#define LOG_ASR_PCM_BUF             CI_LOG_INFO
+#endif
+
+#ifndef LOG_AUDIO_IN                
+#define LOG_AUDIO_IN                CI_LOG_INFO
+#endif
+
+#ifndef LOG_IR                      
 #define LOG_IR                      CI_LOG_INFO
-#define LOG_MEDIA                   CI_LOG_DEBUG
+#endif
+
+#ifndef LOG_OTA                     
 #define LOG_OTA                     CI_LOG_INFO
-#define LOG_VOICE_UPLOAD            CI_LOG_DEBUG
-#define LOG_VOICE_CAPTURE           CI_LOG_DEBUG
-#define LOG_SSP_MODULE              CI_LOG_DEBUG
+#endif
+
+#ifndef LOG_VOICE_UPLOAD            
+#define LOG_VOICE_UPLOAD            CI_LOG_INFO
+#endif
+
+#ifndef LOG_VOICE_CAPTURE           
+#define LOG_VOICE_CAPTURE           CI_LOG_INFO
+#endif
+
+#ifndef LOG_SSP_MODULE              
+#define LOG_SSP_MODULE              CI_LOG_INFO
+#endif
+
+#ifndef LOG_CWSL					
 #define LOG_CWSL					CI_LOG_DEBUG
 #endif
+
+#ifndef LOG_CINN					
+#define LOG_CINN					CI_LOG_INFO
+#endif
+
+#ifndef LOG_CODEC_MANAGE            
+#define LOG_CODEC_MANAGE            CI_LOG_INFO
+#endif
+
+#ifndef LOG_BAUDRATE_CALIBRATE      
+#define LOG_BAUDRATE_CALIBRATE      CI_LOG_INFO
+#endif
+
+#ifndef LOG_USER
+#define LOG_USER                    CI_LOG_INFO
+#endif
+
+#endif
+

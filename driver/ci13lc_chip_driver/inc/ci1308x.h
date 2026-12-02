@@ -22,9 +22,11 @@ typedef enum
     SPI0_D2_PAD          = 5,   /*               SPI0_D2         ---            ---            ---            ---            ---            ---           */
     PB5                  = 17,  /*               PB_5            UART0_TX       IIC0_SDA       PWM1           PWMP           ---            INTER_CLKOUT  */
     PB6                  = 18,  /*               PB_6            UART0_RX       IIC0_SCL       PWM2           PWMN           ---            ---           */
+    PC0                  = 20,  /*               PC_0            ---            ---            PWM0           ---            ---            ---           */
     SPI0_D0_PAD          = 23,  /*               SPI0_D0         ---            ---            ---            ---            ---            ---           */
     SPI0_CLK_PAD         = 24,  /*               SPI0_CLK        ---            ---            ---            ---            ---            ---           */
     SPI0_D3_PAD          = 25,  /*               SPI0_D3         ---            ---            ---            ---            ---            ---           */
+    PC1                  = 26,  /*               ---             PC_1           UART2_TX       PWM3           ---            ---            ---           */
 }PinPad_Name;
 
 

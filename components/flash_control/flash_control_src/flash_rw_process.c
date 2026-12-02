@@ -55,7 +55,7 @@ int32_t flash_ctl_init(void)
     flash_ctl_xSemaphore = xSemaphoreCreateBinary();
     if(NULL == flash_ctl_xSemaphore)
     {
-        ci_logerr(LOG_FLASH_CTL,"flash_ctl_xSemaphore creat fail\r\n");   
+        ci_logerr(LOG_FLASH_DATA,"flash_ctl_xSemaphore creat fail\r\n");   
         return RETURN_ERR;
     }
     xSemaphoreGive(flash_ctl_xSemaphore);
@@ -182,26 +182,14 @@ int32_t post_read_flash(char *buf, uint32_t addr, uint32_t size)
  */
 int32_t post_write_flash(char *buf, uint32_t addr, uint32_t size)
 {
-    static int w_t = 0;
 	int ret = RETURN_ERR;
-    w_t++;
+
     wait_flash_sem();
-    // if(w_t % 30 == 0)
-    {
-        mprintf("w_t=%d A=%x S=%d ", w_t, addr, size);
-        init_timer0();
-        timer0_start_count();
-    }
-    
-    // vTaskSuspendAll();
+    vTaskSuspendAll();
     flash_config_to_normal();
     ret = flash_write(QSPI0,addr,(uint32_t)buf, size);
     flash_config_to_xip();
-    // if(w_t % 30 == 0)
-    {
-        timer0_end_count_only_print_time_us();
-    }
-    // xTaskResumeAll();
+    xTaskResumeAll();
     give_flash_sem();
 
     return ret;
@@ -218,20 +206,13 @@ int32_t post_write_flash(char *buf, uint32_t addr, uint32_t size)
  */
 int32_t post_erase_flash(uint32_t addr, uint32_t size)
 {
-    static int e_t = 0;
 	int ret = RETURN_ERR;
-    e_t++;
-    
     wait_flash_sem();
-    mprintf("e_t=%d A=%x S=%d ", e_t, addr, size);
-    init_timer0();
-    timer0_start_count();
-    // vTaskSuspendAll();
+    vTaskSuspendAll();
     flash_config_to_normal();
     ret = flash_erase(QSPI0,addr,size);
     flash_config_to_xip();
-    // xTaskResumeAll();
-    timer0_end_count_only_print_time_us();
+    xTaskResumeAll();
     give_flash_sem();
 
     return ret;
@@ -243,11 +224,11 @@ _NOINLINE_ int32_t post_read_flash_unique_id(uint8_t * dst_addr)
     wait_flash_sem();
     ciss_set(CI_SS_FLASH_BNPU_STATE,CI_SS_FLASH_READ_UNIQUE_ID);
     //写操作流程
-    // vTaskSuspendAll();
+    vTaskSuspendAll();
     flash_config_to_normal();
     int32_t ret = spic_read_unique_id(QSPI0,(uint8_t*)dst_addr);
     flash_config_to_xip();
-    // xTaskResumeAll();
+    xTaskResumeAll();
     give_flash_sem();
     return ret;
 }
@@ -259,7 +240,6 @@ void flash_init_to_xip(void)
     scu_run_in_flash();
     flash_init(QSPI0);
     spic_xipconfig(QSPI0);
-    xip_mod++;
     // vTaskDelay(pdMS_TO_TICKS(10));
 }
 
@@ -268,16 +248,12 @@ void flash_config_to_normal(void)
 {
     // scu_run_not_in_flash();
     // flash_init(QSPI0);
-    CI_ASSERT(xip_mod == 1, "\n");
-    xip_mod--;
     spic_prefetch_en(QSPI0,false);
 }
 
 
 void flash_config_to_xip(void)
 {
-    CI_ASSERT(xip_mod == 0, "\n");
-    xip_mod++;
     scu_run_in_flash();
     // flash_init(QSPI0);
     spic_xipconfig(QSPI0);

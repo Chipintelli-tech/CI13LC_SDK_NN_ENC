@@ -139,16 +139,16 @@ int sb_encode(void *state, void *in, SpeexBits *bits);
 
 
 /**Initializes decoder state*/
-void *sb_decoder_init(const SpeexMode *m);
+_XIF_ void *sb_decoder_init(const SpeexMode *m);
 
 /**De-allocates decoder state resources*/
-void sb_decoder_destroy(void *state);
+_XIF_ void sb_decoder_destroy(void *state);
 
 /**Decodes one frame*/
-int sb_decode(void *state, SpeexBits *bits, void *out);
+_XIF_ int sb_decode(void *state, SpeexBits *bits, void *out);
 
 int sb_encoder_ctl(void *state, int request, void *ptr);
 
-int sb_decoder_ctl(void *state, int request, void *ptr);
+_XIF_ int sb_decoder_ctl(void *state, int request, void *ptr);
 
 #endif

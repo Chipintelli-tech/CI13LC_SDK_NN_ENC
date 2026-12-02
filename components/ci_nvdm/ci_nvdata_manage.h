@@ -67,7 +67,7 @@ typedef enum
 
 void cinv_init(uint32_t flash_addr, uint32_t size);
 cinv_item_ret_t cinv_item_init(uint32_t id, uint16_t len, void *buf);
-cinv_item_ret_t cinv_item_read(uint32_t id, uint16_t len, void *buf, uint16_t *real_len);
+_XIF_ cinv_item_ret_t cinv_item_read(uint32_t id, uint16_t len, void *buf, uint16_t *real_len);
 cinv_item_ret_t cinv_item_write(uint32_t id, uint16_t len, void *buf);
 cinv_item_ret_t cinv_item_delete(uint32_t id);
 cinv_item_ret_t cinv_register_hotid(uint32_t hot_id);

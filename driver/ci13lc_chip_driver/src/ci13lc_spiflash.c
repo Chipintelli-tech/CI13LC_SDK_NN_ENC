@@ -33,7 +33,7 @@
 
 /*****************************************配置项*******************************************************/
 
-#define SPIFLASH_CPU                (0)               /*!< 数据FIFO：0，DMA模式，1，CPU模式 */
+#define SPIFLASH_CPU                (1)               /*!< 数据FIFO：0，DMA模式，1，CPU模式 */
 #define SPIFLASH_CMD_QUAD           (MD_SEL_LINE_1)   /*!< 命令模式：0，单线，1，四线 */
 #define SPIFLASH_DATA_QUAD          (MD_SEL_LINE_4)   /*!< 数据模式：0，单线，1，四线 */
 
@@ -403,9 +403,10 @@ int32_t spic_read_jedec_id(spic_base_t spic,uint8_t* jedec)
     {
         return RETURN_ERR;
     }
-    jedec[0] = temp[3];
-    jedec[1] = temp[2];
-    jedec[2] = temp[1];
+    // jedec[0] = temp[3];
+    // jedec[1] = temp[2];
+    // jedec[2] = temp[1];
+    memcpy((void*)jedec,(void*)temp,3);
     return RETURN_OK;
 }
 
@@ -604,7 +605,7 @@ int32_t spic_protect(spic_base_t spic,FunctionalState cmd)
     else
     {
           reg1 &= ~(0xF << 2);
-          reg1 |= (0xC << 2);//保护前256K
+          reg1 |= (0xB << 2);//保护前256K
           reg2 &= ~(0x1 << 6);//CMP =0
     }
     reg3 &= ~(0x3 << 5);
@@ -987,13 +988,13 @@ int32_t flash_init(spic_base_t spic)
     {
         return RETURN_ERR;
     }         
-    if(RETURN_ERR == spic_protect(spic, ENABLE))
-    {
-         return RETURN_ERR;
-    }
     spic_init(spic,&init);
     spic_clk_phase_set(spic,0,0,0,RX_NAGE_EN); 
     flash_set_status_size();
+    if(RETURN_ERR == spic_protect(spic,ENABLE))
+    {
+        return RETURN_ERR;
+    }
     if(RETURN_ERR == spic_quad_mode(spic))
 	{
 		return RETURN_ERR;

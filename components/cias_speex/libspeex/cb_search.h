@@ -48,7 +48,7 @@ typedef struct split_cb_params {
 } split_cb_params;
 
 
-_XIF_ void split_cb_search_shape_sign(
+void split_cb_search_shape_sign(
 spx_word16_t target[],             /* target vector */
 spx_coef_t ak[],                /* LPCs for this subframe */
 spx_coef_t awk1[],              /* Weighted LPCs for this subframe */
@@ -64,7 +64,7 @@ int   complexity,
 int   update_target
 );
 
-void split_cb_shape_sign_unquant(
+_XIF_ void split_cb_shape_sign_unquant(
 spx_sig_t *exc,
 const void *par,                /* non-overlapping codebook */
 int   nsf,                      /* number of samples in subframe */
@@ -91,7 +91,7 @@ int   update_target
 );
 
 
-void noise_codebook_unquant(
+_XIF_ void noise_codebook_unquant(
 spx_sig_t *exc,
 const void *par,                /* non-overlapping codebook */
 int   nsf,                      /* number of samples in subframe */

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @file command_info.h
  * @brief Used to access information of command word.
  * @version 0.1
@@ -76,7 +76,7 @@ typedef struct voice_st
  * 
  * @return uint32_t 0:sucessful, others:error number.
  */
-extern uint32_t cmd_info_init(uint32_t cmd_file_addr_in_flash, uint32_t voice_patition_addr, uint8_t model_group_id);
+extern _XIF_ uint32_t cmd_info_init(uint32_t cmd_file_addr_in_flash, uint32_t voice_patition_addr, uint8_t model_group_id);
 
 /**
  * @brief Destroy command information module,and release memory resource.
@@ -90,7 +90,7 @@ extern void cmd_info_destroy();
  * @param model_group_id ID of medel group in cmd file.
  * @return uint32_t 0:sucessful, others:error number.
  */
-extern uint32_t cmd_info_change_cur_model_group(uint8_t model_group_id);
+extern _XIF_ uint32_t cmd_info_change_cur_model_group(uint8_t model_group_id);
 
 /**
  * @brief Find command information by command string.
@@ -98,7 +98,7 @@ extern uint32_t cmd_info_change_cur_model_group(uint8_t model_group_id);
  * @param cmd_string String of the specifiled command.
  * @return cmd_handle_t The handle to the specifiled command.
  */
-extern cmd_handle_t cmd_info_find_command_by_string(const char * cmd_string);
+extern _XIF_ cmd_handle_t cmd_info_find_command_by_string(const char * cmd_string);
 
 /**
  * @brief Find command information by command string.
@@ -106,7 +106,7 @@ extern cmd_handle_t cmd_info_find_command_by_string(const char * cmd_string);
  * @param cmd_id ID of the specifiled command.
  * @return cmd_handle_t The handle to the specifiled command.
  */
-extern cmd_handle_t cmd_info_find_command_by_id(uint16_t cmd_id);
+extern _XIF_ cmd_handle_t cmd_info_find_command_by_id(uint16_t cmd_id);
 
 /**
  * @brief Find command information by semantic ID.
@@ -114,14 +114,14 @@ extern cmd_handle_t cmd_info_find_command_by_id(uint16_t cmd_id);
  * @param semantic_id A unique ID that cresponding to semantic of the spcifiled command.
  * @return cmd_handle_t The handle to the specifiled command.
  */
-extern cmd_handle_t cmd_info_find_command_by_semantic_id(uint32_t semantic_id);
+extern _XIF_ cmd_handle_t cmd_info_find_command_by_semantic_id(uint32_t semantic_id);
 /**
  * @brief Get command ID by command string.
  * 
  * @param cmd_handle A handle to the specifiled command.
  * @return uint16_t command ID.
  */
-extern uint16_t cmd_info_get_command_id(cmd_handle_t cmd_handle);
+extern _XIF_ uint16_t cmd_info_get_command_id(cmd_handle_t cmd_handle);
 
 /**
  * @brief Get command string by command handle.
@@ -129,7 +129,7 @@ extern uint16_t cmd_info_get_command_id(cmd_handle_t cmd_handle);
  * @param cmd_handle A handle to the specifiled command.
  * @return char* Pointer to the string of the specifiled command. NULL if failed.
  */
-extern char * cmd_info_get_command_string(cmd_handle_t cmd_handle);
+extern _XIF_ char * cmd_info_get_command_string(cmd_handle_t cmd_handle);
 
 /**
  * @brief Get the score of command by command ID.
@@ -137,14 +137,14 @@ extern char * cmd_info_get_command_string(cmd_handle_t cmd_handle);
  * @param cmd_handle A handle to the specifiled command.
  * @return uint8_t The score of command.
  */
-extern uint8_t cmd_info_get_cmd_score(cmd_handle_t cmd_handle);
+extern _XIF_ uint8_t cmd_info_get_cmd_score(cmd_handle_t cmd_handle);
 /**
  * @brief Get the semantic ID by command ID.
  * 
  * @param cmd_handle A handle to the specifiled command.
  * @return uint32_t Semantic ID of command.
  */
-extern uint32_t cmd_info_get_semantic_id(cmd_handle_t cmd_handle);
+extern _XIF_ uint32_t cmd_info_get_semantic_id(cmd_handle_t cmd_handle);
 
 /**
  * @brief Checks whether the specifiled command word is special word.
@@ -152,7 +152,7 @@ extern uint32_t cmd_info_get_semantic_id(cmd_handle_t cmd_handle);
  * @param cmd_handle A handle to the specifiled command.
  * @return uint32_t 1:yes, 0:no
  */
-extern uint32_t cmd_info_is_special_word(cmd_handle_t cmd_handle);
+extern _XIF_ uint32_t cmd_info_is_special_word(cmd_handle_t cmd_handle);
 
 /**
  * @brief Checks whether the specifiled command word is wakeup word.
@@ -160,7 +160,7 @@ extern uint32_t cmd_info_is_special_word(cmd_handle_t cmd_handle);
  * @param cmd_handle A handle to the specifiled command.
  * @return uint32_t 1:yes, 0:no
  */
-extern uint32_t cmd_info_is_wakeup_word(cmd_handle_t cmd_handle);
+extern _XIF_ uint32_t cmd_info_is_wakeup_word(cmd_handle_t cmd_handle);
 
 /**
  * @brief Checks whether the specifiled command word is combo word.
@@ -168,7 +168,7 @@ extern uint32_t cmd_info_is_wakeup_word(cmd_handle_t cmd_handle);
  * @param cmd_handle A handle to the specifiled command.
  * @return uint32_t 1:yes, 0:no
  */
-extern uint32_t cmd_info_is_combo_word(cmd_handle_t cmd_handle);
+extern _XIF_ uint32_t cmd_info_is_combo_word(cmd_handle_t cmd_handle);
 
 /**
  * @brief Get the wait time for the specifiled special word.
@@ -176,7 +176,7 @@ extern uint32_t cmd_info_is_combo_word(cmd_handle_t cmd_handle);
  * @param cmd_handle A handle to the specifiled command.
  * @return int32_t Wait time.
  */
-extern int32_t cmd_info_get_special_wait_count(cmd_handle_t cmd_handle);
+extern _XIF_ int32_t cmd_info_get_special_wait_count(cmd_handle_t cmd_handle);
 
 /**
  * @brief Get the select type of multiple voice options.
@@ -198,7 +198,7 @@ extern int32_t cmd_info_get_special_wait_count(cmd_handle_t cmd_handle);
  * @param p_voice_group_id A pointer to a uint32_t variable used to receive voice group id.
  * @return uint32_t 0:sucessful, others:error number.
  */
-extern uint32_t cmd_info_get_cur_model_id(uint32_t* p_dnn_id, uint32_t* p_asr_id, uint32_t* p_voice_group_id);
+extern _XIF_ uint32_t cmd_info_get_cur_model_id(uint32_t* p_dnn_id, uint32_t* p_asr_id, uint32_t* p_voice_group_id);
 
 /**
  * @brief Get flags of command by command ID.
@@ -206,7 +206,7 @@ extern uint32_t cmd_info_get_cur_model_id(uint32_t* p_dnn_id, uint32_t* p_asr_id
  * @param cmd_handle A handle to the specifiled command.
  * @return uint8_t Flags of the specifiled command.
  */
-extern uint8_t cmd_info_get_cmd_flag(cmd_handle_t cmd_handle);
+extern _XIF_ uint8_t cmd_info_get_cmd_flag(cmd_handle_t cmd_handle);
 
 /**
  * @brief Checks whether the specifiled command word is expected word.
@@ -214,7 +214,7 @@ extern uint8_t cmd_info_get_cmd_flag(cmd_handle_t cmd_handle);
  * @param cmd_handle A handle to the specifiled command.
  * @return uint32_t 1:yes, 0:no
  */
-extern uint32_t cmd_info_is_expected_word(cmd_handle_t cmd_handle);
+extern _XIF_ uint32_t cmd_info_is_expected_word(cmd_handle_t cmd_handle);
 
 /**
  * @brief Checks whether the specifiled command word is unexppected word.
@@ -222,7 +222,7 @@ extern uint32_t cmd_info_is_expected_word(cmd_handle_t cmd_handle);
  * @param cmd_handle A handle to the specifiled command.
  * @return uint32_t 1:yes, 0:no
  */
-extern uint32_t cmd_info_is_unexpected_word(cmd_handle_t cmd_handle);
+extern _XIF_ uint32_t cmd_info_is_unexpected_word(cmd_handle_t cmd_handle);
 
 extern uint32_t prompt_is_playing();
 
@@ -232,11 +232,11 @@ extern uint32_t get_voice_addr_by_index(uint16_t voice_index);
 
 extern voice_t * cmd_info_get_cmd_voice(uint16_t cmd_id);
 
-extern int32_t cmd_info_get_voice_index(uint16_t start_index, uint16_t end_index, uint8_t select_index, uint16_t* id_buffer, int buffer_length);
+extern _XIF_ int32_t cmd_info_get_voice_index(uint16_t start_index, uint16_t end_index, uint8_t select_index, uint16_t* id_buffer, int buffer_length);
 
-extern uint32_t is_valid_cmd_handle(cmd_handle_t cmd_handle);
+extern _XIF_ uint32_t is_valid_cmd_handle(cmd_handle_t cmd_handle);
 
-extern uint32_t cmd_info_get_voice_index_from_handle(cmd_handle_t cmd_handle, uint16_t* start_index, uint16_t* end_index);
+extern _XIF_ uint32_t cmd_info_get_voice_index_from_handle(cmd_handle_t cmd_handle, uint16_t* start_index, uint16_t* end_index);
 
 #ifdef __cplusplus
 }

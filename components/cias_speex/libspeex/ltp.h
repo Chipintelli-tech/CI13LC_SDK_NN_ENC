@@ -81,7 +81,7 @@ spx_word32_t *cumul_gain
 );
 
 /*Unquantize adaptive codebook and update pitch contribution*/
-void pitch_unquant_3tap(
+_XIF_ void pitch_unquant_3tap(
 spx_word16_t exc[],             /* Input excitation */
 spx_word32_t exc_out[],         /* Output excitation */
 int   start,                    /* Smallest pitch value allowed */
@@ -124,7 +124,7 @@ spx_word32_t *cumul_gain
 );
 
 /** Unquantize forced pitch delay and gain */
-void forced_pitch_unquant(
+_XIF_ void forced_pitch_unquant(
 spx_word16_t exc[],             /* Input excitation */
 spx_word32_t exc_out[],         /* Output excitation */
 int   start,                    /* Smallest pitch value allowed */

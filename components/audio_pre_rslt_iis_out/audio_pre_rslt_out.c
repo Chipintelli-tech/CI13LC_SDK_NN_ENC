@@ -59,26 +59,8 @@ void uart_send_voice_init(void)
 }
 
 
-volatile uint8_t uart_dma_trans_done = 0;
-
-static void uart_dma_read_irq_callback(void)
-{
-    uart_dma_trans_done = 1;
-}
-
-
 void audio_pre_rslt_write_data_from_uart(uint32_t addr,uint32_t size)
 {
-    // init_timer0();
-    // timer0_start_count();
-    if(!uart_dma_trans_done)
-    {
-        // mprintf("pre voice data overflow\n");
-    }
-    uart_dma_trans_done = 0;
-    extern void set_dma_int_callback(DMACChannelx dmachannel,dma_callback_func_ptr_t func);
-    set_dma_int_callback(DMACChannel1,uart_dma_read_irq_callback);
-
     DMAC_Peripherals uart_dma_peripherals_num = DMAC_Peripherals_UART0_TX;
     uint32_t uart_fifo_addr = UART0FIFO_BASE;
     if(((uint32_t)UART_PRE_RSLT_AUDIO_TX_NUMBER == (uint32_t)UART1))
@@ -94,10 +76,6 @@ void audio_pre_rslt_write_data_from_uart(uint32_t addr,uint32_t size)
 
     DMAC_M2P_P2M_advance_config(DMACChannel0,uart_dma_peripherals_num,M2P_DMA,addr,uart_fifo_addr,size,
                                 TRANSFERWIDTH_8b,BURSTSIZE1,DMAC_AHBMaster1);
-
-    // while(!uart_dma_trans_done);
-    // uart_dma_trans_done = 0;
-    // timer0_end_count_only_print_time_us();
 }
 #endif
 
@@ -135,7 +113,7 @@ _XIF_ void audio_pre_rslt_out_play_card_init(void)
             CI_ASSERT(tmp_voice_addr,"\n");
         }
         #else
-            #if USE_IIS0_OUT_PRE_RSLT_AUDIO 
+            #if USE_IIS0_OUT_PRE_RSLT_AUDIO && !USE_IIS0_AUDIO_IN_SPEAKER_OUT
             audio_pre_rslt_out_codec_init();
             #endif
 
@@ -148,7 +126,7 @@ _XIF_ void audio_pre_rslt_out_play_card_init(void)
 
 #if USE_DENOISE_NN_RTC
 static bool is_convert_left_right = false;
-void convert_left_and_right(bool r)
+_XIF_ void convert_left_and_right(bool r)
 {
     is_convert_left_right = r;
 }
@@ -160,6 +138,7 @@ _XIF_  void play_local_voice_by_id(uint32_t play_id)
     //prompt_play_by_voice_id(play_id, NULL, false);
 }
 #if USE_UART_SEND_SPEEX_ENABLE
+#pragma GCC optimize("O3")
 void send_voice_to_speex_encode(uint32_t block_size, const int16_t* left,const int16_t* right)
 {
     //mprintf("-");
@@ -174,7 +153,7 @@ void send_voice_to_speex_encode(uint32_t block_size, const int16_t* left,const i
 
     uint16_t *right_addr;
     
-    if(is_convert_left_right)
+    if(rtc_flash_record_left)
         right_addr = (uint16_t *)right;
     else    
         right_addr = (uint16_t *)left;
@@ -209,7 +188,24 @@ void send_voice_to_speex_encode(uint32_t block_size, const int16_t* left,const i
     
     src_addr = (int8_t *)tmp_buffer;
     #endif
-    
+
+    // 上行软件增益（仅串口发送模式需要）
+    #if UART_SEND_SPEEX_GAIN > 1
+    {
+        int16_t *pcm = (int16_t *)src_addr;
+        uint16_t sample_count = IF_16K_DOWNSAMPLE_TO_8K ? block_size / 4 : block_size / 2;
+        for (uint16_t i = 0; i < sample_count; i++)
+        {
+            int32_t val = (int32_t)pcm[i] * UART_SEND_SPEEX_GAIN;
+            if (val > 32767)
+                val = 32767;
+            else if (val < -32767)
+                val = -32767;
+            pcm[i] = (int16_t)val;
+        }
+    }
+    #endif
+
     extern uint8_t speex_init_flag;
     if(speex_init_flag)
     {
@@ -222,7 +218,18 @@ void send_voice_to_speex_encode(uint32_t block_size, const int16_t* left,const i
         }
     }
 }
+#pragma GCC optimize("O0")
 #endif
+
+////////////////////////////////////////HEMY
+static int rtc_denoise_func_check = 1;
+
+_XIF_ void denoise_func_check(int r)
+{
+    rtc_denoise_func_check = r;
+}
+
+
 /**
  * @brief 写数据到发送端
  * 
@@ -230,12 +237,14 @@ void send_voice_to_speex_encode(uint32_t block_size, const int16_t* left,const i
  * @param origin 原始数据的起始指针
  *  此函数不可用于中断
  */
-
+#pragma GCC optimize("O2")
 void audio_pre_rslt_write_data(const int16_t* left,const int16_t* right)
 {
     //mprintf("#");
     uint32_t block_size = sg_init_tmp_str.init_str.block_size;
 
+    static uint32_t hard_check_count = 0; //HEMY 有音频时计数，>=6时检测
+    static uint32_t err_count = 0; //HEMY
     
     #if USE_IIS0_OUT_PRE_RSLT_AUDIO || USE_HP_OUT_PRE_RSLT_AUDIO
         #if USE_UART_SEND_PRE_RSLT_AUDIO
@@ -259,6 +268,33 @@ void audio_pre_rslt_write_data(const int16_t* left,const int16_t* right)
         }
         #else
         int num = block_size/sizeof(int16_t)/2;
+
+        #if PCM_DATA_CHECK    ////////////////////声音检测
+            if (rtc_denoise_func_check)
+            {
+            
+                hard_check_count++;
+                // 没音频时每帧都检测（hard_check_count保持>=6），有音频时每6帧检测一次 //C1版本
+                if (hard_check_count >= 6)
+                    {
+                    int16_t *pcm_p = (int16_t *)right;
+                    int has_audio = (pcm_p[0] | pcm_p[1] | pcm_p[2] | pcm_p[3] | pcm_p[4]) != 0;
+                    if (has_audio)
+                        {
+                            // 有音频：恢复正常音量，每6帧检测
+                            cm_set_codec_dac_gain(PLAY_CODEC_ID, CM_CHA_TWO_CHA, RTC_HPOUT_DEFAULT_VOL);
+                            hard_check_count = 0;
+                        }
+                    else
+                        {
+                            // 没音频：音量设为1，保持每帧检测
+                            cm_set_codec_dac_gain(PLAY_CODEC_ID, CM_CHA_TWO_CHA, 1);
+                            hard_check_count = 6;
+                        }
+                    }
+            }
+            // mprintf("hard_check_count==%d \r\n", hard_check_count); 
+        #endif
 
         #if USE_IIS0_OUT_PRE_RSLT_AUDIO
         uint32_t write_pcm_addr = 0;
@@ -326,16 +362,10 @@ void audio_pre_rslt_write_data(const int16_t* left,const int16_t* right)
             }
             cm_write_codec(PLAY_CODEC_ID, (void*)write_pcm_addr_cpy,portMAX_DELAY);
         }
-
-        #if USE_UART_SEND_SPEEX_ENABLE
-        if(rtc_record_status == RECORD_START)  //发送数据到speex压缩buffer
-        {
-           send_voice_to_speex_encode(block_size, left, right);
-        }
-        #endif
         #endif
             // mprintf("iis pre write %d\n", sg_init_tmp_str.send_data_cnt);
-            if((AUDIO_IN_BUFFER_NUM - 2) == sg_init_tmp_str.send_data_cnt)
+            // if((AUDIO_IN_BUFFER_NUM - 2) == sg_init_tmp_str.send_data_cnt)
+            if(0 == sg_init_tmp_str.send_data_cnt)
             {
                 #if USE_IIS0_OUT_PRE_RSLT_AUDIO
                 cm_start_codec(PLAY_PRE_AUDIO_CODEC_ID, CODEC_OUTPUT);
@@ -351,13 +381,29 @@ void audio_pre_rslt_write_data(const int16_t* left,const int16_t* right)
 
     sg_init_tmp_str.write_data_cnt++;
 }
+#pragma GCC optimize("O0")
 
+#if USE_UART_SEND_SPEEX_ENABLE
+/**
+ * @brief 将预处理后的PCM数据送入speex编码队列，用于Flash录音
+ *        与播放路径解耦，可在while循环中独立调用
+ * @param left  左声道(或降噪后)数据
+ * @param right 右声道(或原始)数据
+ */
+void audio_pre_rslt_record_write_data(const int16_t* left, const int16_t* right)
+{
+    if(rtc_record_status != RECORD_START)
+        return;
+    uint32_t block_size = sg_init_tmp_str.init_str.block_size;
+    send_voice_to_speex_encode(block_size, left, right);
+}
+#endif
 
 /**
  * @brief 语音前处理输出停止
  * 
  */
-_XIF_ void audio_pre_rslt_stop(void)
+void audio_pre_rslt_stop(void)
 {
     #if USE_IIS0_OUT_PRE_RSLT_AUDIO || USE_HP_OUT_PRE_RSLT_AUDIO
         #if USE_UART_SEND_PRE_RSLT_AUDIO

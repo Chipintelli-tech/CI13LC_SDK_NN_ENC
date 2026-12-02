@@ -16,7 +16,6 @@
 
 #define ASR_SERIAL_FLOW 1
 
-#define VOICE_IN_FLASH	            (0)
 
 #define ASR_SERIAL_FLOW_DEBUG_PRINT   (0)
 
@@ -24,12 +23,12 @@
 
 /******************************** sdk config *********************************/
 
-#define MERGE_OFFLINE_SDK_VERSION     "1.1.2"
+#define MERGE_OFFLINE_SDK_VERSION     "2.1.5"
 // SDK VER
-#define SDK_VERSION                    1
-#define SDK_SUBVERSION                 2
-#define SDK_REVISION                   6
-#define SDK_TYPE                       "ALG_RTC"
+#define SDK_VERSION                    2
+#define SDK_SUBVERSION                 0
+#define SDK_REVISION                   13
+#define SDK_TYPE                       "NN_ENC"
 
 /******************************** 开发板选择 **********************************/
 //板级支持配置
@@ -145,23 +144,55 @@
 #endif
 
 #ifndef DEFAULT_CONFIDENCE 
-#define DEFAULT_CONFIDENCE      (60) // 默认阈值 Excel 未配置的词条阈值，例如G.fst.txt 1000 结尾的 垃圾词
+#define DEFAULT_CONFIDENCE      (60) // 配置默认置信度宏 :Excel未配置置信度的词条的默认值, 理论范围[1-255],建议范围[30-150]
 #endif 
 
 #ifndef DEFAULT_CNT 
-#define DEFAULT_CNT             (6) // 默认CNT值 Excel 未配置的词条CNT
+#define DEFAULT_CNT             (6) // 配置默认cnt宏 :Excel未配置cnt的词条的默认值,理论范围[1-255],建议范围[4-20]
 #endif 
 
+//以下宏和响应速度相关
 #ifndef ADAPTIVE_CNT_ENABLE    
-#define ADAPTIVE_CNT_ENABLE     (0)  // 默认打开自适应 cnt; 配置为0：关闭识别解码后处理的自适应cnt功能，加快响应速度，但必须手动在excel配置短词的cnt；
+#define ADAPTIVE_CNT_ENABLE     (1)  //配置自适应cnt使能宏 ，1：打开自适应 cnt; 0：关闭，加快响应速度，但必须手动在excel配置短词的cnt；
 #endif 
 
+//以下宏和响应速度相关
 #ifndef MAX_STOP_VAD_FRM
-#define MAX_STOP_VAD_FRM        (30)  //最大停顿静音间隔帧数 30=300ms 值越大识别响应时间会加长;过短导致出现截断，长词识别为短词 ,建议：英文/小语种 该值至少35
+#if (MULTI_INTENTS > 1)
+#define MAX_STOP_VAD_FRM        (60)  //配置VAD_END帧数宏 最大停顿静音间隔帧数 30=300ms 值越大识别响应时间会加长;过短导致出现截断，长词识别为短词 ,建议：英文/小语种 该值至少35,理论范围 [1-60],建议范围[20-50]
+#else
+#define MAX_STOP_VAD_FRM        (30)
+#endif
+#endif
+
+//以下宏和响应速度相关
+#ifndef MAX_STOP_CFD_ENABLE
+#define MAX_STOP_CFD_ENABLE      (0) // 打分超过阈值提前结束功能 0 关闭 1 开启(可提升响应速度)
+#endif 
+
+#ifndef MAX_STOP_CFD_NOCNT
+#define MAX_STOP_CFD_NOCNT      (50) // MAX_STOP_CFD_ENABLE为1有效 无cnt配置的词，最大结束阈值,理论范围 [5-200],建议范围[50-150]； 
+#endif
+
+#ifndef MAX_STOP_CFD_CNT
+#define MAX_STOP_CFD_CNT        (60) // MAX_STOP_CFD_ENABLE为1有效 有cnt配置的词，最大结束阈值,至少要比 MAX_STOP_CFD_NOCNT 大,理论范围 [5-200],建议范围[50-150]；
+#endif
+
+#ifndef DEFAULT_STOP_SILPROB
+#define DEFAULT_STOP_SILPROB    (0.9f) // 识别结束停顿静音概率阈值,理论范围[0-1]，值越大支持的停顿时间越长
+#endif
+
+//以下宏和响应速度相关
+#ifndef DEFAULT_STOP_SILCNT
+#if (MULTI_INTENTS > 1)
+#define DEFAULT_STOP_SILCNT     (15)  // 识别结束静音连续次数宏：识别结束停顿静音,值越大支持的停顿时间越长,理论范围 [1-200] 建议范围 [1-10]
+#else
+#define DEFAULT_STOP_SILCNT     (2) 
+#endif
 #endif
 
 #ifndef RECOVER_RESULT_ENABLE
-#define RECOVER_RESULT_ENABLE    (1)  // 语音识别结果回收使能配置（整段语音结束，无有效结果，再回溯搜索打分满足阈值[CNT不满足]的结果）, 开启人声噪音识别率会有收益，但集外误识别会提升
+#define RECOVER_RESULT_ENABLE    (1)  //语音识别结果回收使能配置（整段语音结束，无有效结果，再回溯搜索打分满足阈值[CNT不满足]的结果）, 开启人声噪音识别率会增加，但集外误识别会提升
 #endif 
 
 #ifndef RECOVER_RESULT_MODE
@@ -169,28 +200,8 @@
 #endif 
 
 #ifndef RECOVER_RESULT_MAX_FRM
-#define RECOVER_RESULT_MAX_FRM   (20) // RECOVER_RESULT_ENABLE 为1 有效，回收使能 超时帧数 , 10 对应 300 ms 
+#define RECOVER_RESULT_MAX_FRM   (0) // RECOVER_RESULT_ENABLE 为1 有效，回收使能 在CNT基础上再增加超时帧数 , 10=300 ms ,理论范围 [0-200],建议范围[0-20]
 #endif 
-
-#ifndef MAX_STOP_CFD_ENABLE
-#define MAX_STOP_CFD_ENABLE      (0) // 关闭打分超过阈值提前结束功能 
-#endif 
-
-#ifndef MAX_STOP_CFD_NOCNT
-#define MAX_STOP_CFD_NOCNT      (50) // MAX_STOP_CFD_ENABLE 为 1 有效  无cnt配置的词，最大结束阈值； 此处配置500相当于关闭该功能
-#endif
-
-#ifndef MAX_STOP_CFD_CNT
-#define MAX_STOP_CFD_CNT        (60) // MAX_STOP_CFD_ENABLE 为 1 有效  有cnt配置的词，最大结束阈值,至少要比 MAX_STOP_CFD_NOCNT 大； 此处配置500相当于关闭该功能
-#endif
-
-#ifndef DEFAULT_STOP_SILPROB
-#define DEFAULT_STOP_SILPROB    (0.9f) // 识别结束停顿静音概率阈值
-#endif
-
-#ifndef DEFAULT_STOP_SILCNT
-#define DEFAULT_STOP_SILCNT     (2)  // 识别结束停顿静音（概率超过 DEFAULT_STOP_SILPROB ） cnt 次数
-#endif
 
 /*************************** 语音前端算法 config *****************************/
 
@@ -216,6 +227,15 @@
 #define INNER_CODEC_AUDIO_IN_USE_RESAMPLE   0   //默认打开   0:不开重采样   1：打开重采样
 #endif
 
+
+/*是否使用FE省内存方案*/
+#ifndef ASR_FE_REDUCE_MEM
+#if (MULTI_INTENTS > 0)
+#define ASR_FE_REDUCE_MEM                   1   //默认打开   0：原方案   1：省内存方案（15K左右）
+#else
+#define ASR_FE_REDUCE_MEM                   0   //默认打开   0：原方案   1：省内存方案（15K左右）
+#endif
+#endif
 
 
 /*根据codec使用的声道数来配置使用内存大小*/
@@ -399,18 +419,20 @@
 
 
 #ifndef UART_BAUDRATE_CALIBRATE
-#define UART_BAUDRATE_CALIBRATE             0               //是否使能波特率校准功能
+#define UART_BAUDRATE_CALIBRATE            0       //是否使能波特率校准功能
 #endif
 
-#if UART_BAUDRATE_CALIBRATE
+#ifndef BAUDRATE_SCAN_EN
+#define BAUDRATE_SCAN_EN                   0       // 是否启用波特率扫描
+#endif
 
 #ifndef BAUDRATE_SYNC_PERIOD
-#define BAUDRATE_SYNC_PERIOD        300000       // 波特率同步周期，单位毫秒
+#define BAUDRATE_SYNC_PERIOD               300000  // 波特率同步周期，单位毫秒
 #endif
 
-
- #endif
-
+#ifndef BAUDRATE_FAST_SYNC_PERIOD
+#define BAUDRATE_FAST_SYNC_PERIOD          5000    // 一次波特率校准识别后，下一次同步周期，单位毫秒
+#endif
 
 /***************************** flash加密 config ******************************/
 /*flash防拷贝加密 */
@@ -497,7 +519,7 @@
 #endif
 
 #ifndef NO_ASR_FLOW
-#define NO_ASR_FLOW                1             //不可修改
+#define NO_ASR_FLOW                			1    //不可修改
 #endif
 
 #ifndef USE_DENOISE_NN_RTC
@@ -564,6 +586,9 @@
 #define AUDIO_CAP_POINT_NUM_PER_FRM    (256)//(160)//采音每帧的点数  16K采样率下一帧的采样点数，160
 #endif
 
+#ifndef USE_RECORD_IIS_HPOUT_FREQ_INDEX    
+#define USE_RECORD_IIS_HPOUT_FREQ_INDEX    1      // 录音/iis采音/HPOUT频率 0:8K 1:16K
+#endif
 
 /**********I2S interface config**********/
 #ifndef USE_I2S_INTERFACE_SCK_LRCK_32
@@ -578,7 +603,7 @@
 
 /************* 电源配置选择 *************************/
 #ifndef USE_INNER_LDO3
-#define USE_INNER_LDO3                      1//1 内置LDO，功耗较高；0外置LDO，功耗较低
+#define USE_INNER_LDO3                      1    // 1: 使用内部的1.1V；0: 使用外部的1.1V
 #endif
 
 
@@ -611,4 +636,11 @@
     #error "NO!"
 #endif
 
-
+#if (MULTI_INTENTS > 1)
+#define NLP_CMD_CNT_DEFAULT                 39             //命令词输出次数 
+#define NLP_CMD_CNT_END                     14
+#define NLP_STL_LEN                         11
+#define NLP_NODES_CFD_TIMES                 31             //节点置信度次数，用于判断是否有语音输入
+#define NLP_POWER_ON_WAIT_TIMES             4             //开机与下一个词之间的间隔次数，用于是否消除开机
+#define NLP_POWER_OFF_WAIT_TIMES            12            //风扇关闭与下一个词之间的间隔次数，用于是否消除开机
+#endif

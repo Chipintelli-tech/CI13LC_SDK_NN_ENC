@@ -202,7 +202,7 @@ static bool check_erased(const void *buf, int32_t len)
  * 
  * @param blk_num : feb number
  */
-_XIF_ static void erase_feb(uint16_t blk_num)
+static void erase_feb(uint16_t blk_num)
 {
     uint32_t addr = CINV_FEB_NUM_TO_ADDR(blk_num,0);
     
@@ -219,7 +219,7 @@ _XIF_ static void erase_feb(uint16_t blk_num)
  * @param blk_num : feb number
  */
 /* !!! caution !!! used cinv_rd_io_buf*/
-_XIF_ static void check_and_erase_feb(uint16_t blk_num)
+static void check_and_erase_feb(uint16_t blk_num)
 {
     uint32_t addr;
     uint32_t read_len = 0;
@@ -276,7 +276,7 @@ static void hotid_init(void)
  * @retval CINV_OPER_SUCCESS   Id already existed, no action taken.
  * @retval CINV_OPER_FAILED    Failure to find or create id.
  */
-_XIF_ cinv_item_ret_t cinv_register_hotid(uint32_t hot_id)
+cinv_item_ret_t cinv_register_hotid(uint32_t hot_id)
 {
     cinv_hotid_node_t * new_node = (cinv_hotid_node_t *)pvPortMalloc(sizeof(cinv_hotid_node_t));
     if (new_node)
@@ -364,7 +364,7 @@ static uint32_t calc_chk_sum(uint8_t *buf, uint16_t len)
  * @return false : write error
  */
 /*flash CS pin to high, will real program, so status write independently, status can program fast*/
-_XIF_ static bool write_item_status(uint16_t blk_num, uint16_t offset, cinv_data_item_status_t status)
+static bool write_item_status(uint16_t blk_num, uint16_t offset, cinv_data_item_status_t status)
 {
     uint32_t addr = CINV_FEB_NUM_TO_ADDR(blk_num,offset);
     cinv_data_item_header_t *di_hdr = (cinv_data_item_header_t *)cinv_wr_io_buf;
@@ -398,7 +398,7 @@ _XIF_ static bool write_item_status(uint16_t blk_num, uint16_t offset, cinv_data
  * @return true : write ok
  * @return false : write error
  */
-_XIF_ static bool write_feb_status(uint16_t blk_num, cinv_feb_status_t status)
+static bool write_feb_status(uint16_t blk_num, cinv_feb_status_t status)
 {
     uint32_t addr = CINV_FEB_NUM_TO_ADDR(blk_num,CINV_FEB_HEADER_OFFSET);
     cinv_feb_head_t *feb_hdr_wr = (cinv_feb_head_t *)cinv_wr_io_buf;
@@ -429,7 +429,7 @@ _XIF_ static bool write_feb_status(uint16_t blk_num, cinv_feb_status_t status)
  * @return  true : write ok
  * @return  false : have some error
  */
-_XIF_ static bool write_item(uint16_t blk_num, uint32_t id, uint16_t len, void *buf)
+static bool write_item(uint16_t blk_num, uint32_t id, uint16_t len, void *buf)
 {
     uint16_t offset = cinv_mang_r.p_feb_off[blk_num];
     uint32_t item_len = sizeof(cinv_data_item_header_t) + CINV_ITEM_LEN_ACTUAL_USED(len);
@@ -742,7 +742,7 @@ typedef enum
 }item_deal_status_t;
 
 
-_XIF_ item_deal_status_t reclaim_block_deal_flow(cinv_data_item_header_t *di_hdr, uint16_t *write_off, uint32_t old_id)
+item_deal_status_t reclaim_block_deal_flow(cinv_data_item_header_t *di_hdr, uint16_t *write_off, uint32_t old_id)
 {
     uint32_t write_addr;
     uint32_t item_len;
@@ -780,7 +780,7 @@ static uint16_t trans_blk = CINV_FEB_NO_USED;
 static uint16_t trans_off = CINV_ITEM_NO_USED;
 static uint32_t trans_id;
 
-_XIF_ item_deal_status_t init_page_deal_flow(cinv_data_item_header_t *di_hdr, uint32_t blk_num, uint16_t off, uint16_t *lost)
+item_deal_status_t init_page_deal_flow(cinv_data_item_header_t *di_hdr, uint32_t blk_num, uint16_t off, uint16_t *lost)
 {
     uint32_t item_len;
 
@@ -827,7 +827,7 @@ _XIF_ item_deal_status_t init_page_deal_flow(cinv_data_item_header_t *di_hdr, ui
 }
 
 
-_XIF_ item_deal_status_t init_page_id_deal_flow(cinv_data_item_header_t *di_hdr, uint32_t id, bool transid_valid, uint16_t *lost)
+item_deal_status_t init_page_id_deal_flow(cinv_data_item_header_t *di_hdr, uint32_t id, bool transid_valid, uint16_t *lost)
 {
     uint32_t item_len;
 
@@ -867,7 +867,7 @@ typedef enum
     ITEM_BUF_DEAL_END,/*feb traverse done, like empty*/
 }item_buf_deal_status_t;
 
-_XIF_ static int32_t traverse_feb(uint32_t func, uint32_t blk_num, uint32_t id, bool transid_valid)
+static int32_t traverse_feb(uint32_t func, uint32_t blk_num, uint32_t id, bool transid_valid)
 {
     uint32_t read_off;/*flash read used*/
     uint32_t read_len;
@@ -1040,7 +1040,7 @@ static int32_t init_page(uint32_t blk_num)
  * @return true  : relaim ok
  * @return false 
  */
-_XIF_ static bool reclaim_block(uint32_t blk_num, uint32_t old_id)
+static bool reclaim_block(uint32_t blk_num, uint32_t old_id)
 {
     /*mark old peb status is transfer*/
     POWEROFF_TEST(PFT_POS_SET_TRANSFERING);
@@ -1075,7 +1075,7 @@ _XIF_ static bool reclaim_block(uint32_t blk_num, uint32_t old_id)
  * @param buf 
  * @return int32_t 
  */
-_XIF_ static int32_t init_item(uint32_t id, uint16_t len, void *buf)
+static int32_t init_item(uint32_t id, uint16_t len, void *buf)
 {
     int32_t ret = CINV_FEB_NO_USED;
     int32_t cnt = g_feb_total_count;
@@ -1181,7 +1181,7 @@ static uint16_t find_id(uint32_t id, uint16_t *blk)
  * @param flash_addr   nvdata region start address from flash
  * @param size   nvdata region size
  */
-_XIF_ void cinv_init(uint32_t flash_addr, uint32_t size)
+void cinv_init(uint32_t flash_addr, uint32_t size)
 {
     uint32_t addr;
     cinv_feb_head_t *feb_hdr;
@@ -1428,7 +1428,7 @@ _XIF_ cinv_item_ret_t cinv_item_init(uint32_t id, uint16_t len, void *buf)
  * @retval CINV_OPER_FAILED    Failure to wirte.
  * @retval CINV_ITEM_LEN_ERR   Item length error
  */
-_XIF_ cinv_item_ret_t cinv_item_write(uint32_t id, uint16_t len, void *buf)
+cinv_item_ret_t cinv_item_write(uint32_t id, uint16_t len, void *buf)
 {
     uint16_t src_off;
     uint16_t src_blk;
@@ -1558,7 +1558,7 @@ _XIF_ cinv_item_ret_t cinv_item_read(uint32_t id, uint16_t len, void *buf, uint1
  * @retval CINV_OPER_FAILED    Failure to delete.
  * @retval CINV_ITEM_LEN_ERR   Item length error
  */
-_XIF_ cinv_item_ret_t cinv_item_delete(uint32_t id)
+cinv_item_ret_t cinv_item_delete(uint32_t id)
 {
     uint16_t offset;
     uint16_t blk;

@@ -27,6 +27,7 @@ typedef struct
 
 void audio_pre_rslt_out_play_card_init(void);
 void audio_pre_rslt_write_data(const int16_t* rslt, const int16_t* origin);
+void audio_pre_rslt_record_write_data(const int16_t* left, const int16_t* right);
 void audio_pre_rslt_stop(void);
 void audio_pre_rslt_start(void);
 _XIF_  void play_local_voice_by_id(uint32_t id);
